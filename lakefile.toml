@@ -1,0 +1,22 @@
+name = "thue_morse_lean"
+defaultTargets = ["ThueMorse"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "ThueMorse"
+srcDir = "modules"
+roots = [
+  "ThueMorse", "TmAllLarge", "TmBasic", "TmBits",
+  "TmBoundary", "TmClose", "TmCommon", "TmData",
+  "TmDigit", "TmFamilies", "TmFill", "TmFrame",
+  "TmHigh", "TmIsolated", "TmLocal", "TmLower",
+  "TmMachine", "TmMod", "TmOne", "TmOpp",
+  "TmPair", "TmPhase", "TmScale", "TmSix",
+  "TmSmall", "TmSound", "TmTransition", "TmTriple",
+  "TmUp",
+]
+
+[[lean_lib]]
+name = "ThueMorseFull"
