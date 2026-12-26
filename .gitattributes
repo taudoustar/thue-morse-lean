@@ -1,3 +1,5 @@
 * text=auto eol=lf
 ThueMorseFull.lean linguist-generated=true
 modules/TmData.lean linguist-generated=true
+*.pdf binary
+*.zip binary

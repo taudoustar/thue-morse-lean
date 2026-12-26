@@ -1,0 +1,66 @@
+\input{base}
+\newcommand{\notetitle}{研究札记合订本}
+\fancyhead[L]{\color{sea}\ui\small 组合数论\quad\textbar\quad Thue--Morse 数列}
+\fancyfoot[L]{\color{muted}\small\ui 研究证明稿\enspace · \enspace 2026 年 12 月 26 日}
+\hypersetup{pdftitle={Thue–Morse 数列的最小奇公差、尖峰与计数}}
+\linespread{1.29}
+\newcommand{\markno}[1]{\textsf{\bfseries\color{sea}#1}}
+\begin{document}
+\vspace*{4mm}
+{\fontsize{29}{37}\selectfont\ui\bfseries Thue--Morse 数列的\\[4pt]最小奇公差、尖峰与计数\par}
+\vspace{5mm}
+给非负整数 $x$ 染色，颜色 $t(x)$ 是 $x$ 的二进制数位和模二。给定公差 $d$，让起点遍历所有非负整数，记最长同色等差数列的项数为 $A(d)$。本集主要研究
+\[
+       \boxed{\qquad D(n)=\min\{d\ge1:d\text{ 为奇数且 }A(d)=n\}.\qquad}
+\]
+这里要求最长长度恰好为 $n$。这个条件导致了不同寻常的相邻变化。
+\vspace{1mm}
+\begin{center}
+\setlength{\tabcolsep}{15pt}
+\begin{tabular}{@{}c|rrr@{}}
+目标长度 $n$ & $914$ & $915$ & $916$\\\midrule
+最小公差 $D(n)$ & $73\,737$ & \textcolor{sun}{$4\,829\,738\,753$} & $73\,719$
+\end{tabular}
+\end{center}
+\vspace{2mm}
+\sub{为什么中间要跳这么高？}
+$9(2^{13}+1)$ 和 $9(2^{13}-1)$ 的最长段分别为 $914$ 和 $916$ 项。二者刚好错过了 $915$。穷举表明，要恰好实现 $915$ 项，最小公差要放大约六万五千倍。第二篇给出一族无穷多次出现的类似尖峰。第三篇给出高峰的极限频率。
+
+\sub{九篇札记的证据范围}
+\key{形式化部分}\quad 两份 Lean 4 文件证明了若干无穷族的精确长度、奇数目标构造和二幂附近的全部起点。未形式化 $D(n)$ 的最小性或渐近定理。
+
+\key{有限计算}\quad 可复核表包含 $3069$ 个最小值，连续覆盖 $4$ 到 $1264$。对 $D(2026)$ 有两份独立编写的搜索程序，均基于二进制分块。
+
+\key{数学证明稿}\quad 关于一般增长、密度、相位和计数的推导有待同行检查。本集不主张文献优先权。程序复算不能代替对数学论证的检查。
+\thinrule
+\captiontext{问题背景见 \href{https://arxiv.org/pdf/2501.05830v2\#page=7}{Joshi 与 Rust 的第 3.7 问及猜想 3.8}。此前可取长度的分类见 \href{https://github.com/taudoustar/thue-morse-lean/tree/f972bdcfc7b490e9dc68bd9b7fabf917edfdbc7d}{公开 Lean 仓库}。本集与配套的复核包可独立阅读和查验。}
+\newpage
+\titleline{阅读索引}
+下表右栏是从封面连续计算的文件页码。点击各行或使用书签可跳转。正文页脚保留各篇自己的页码，篇内引用和跨篇引用均用各篇页码。
+\begin{center}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cll r@{}}
+\toprule
+ & 篇名 & 主要内容 & 文件页码\\\midrule
+\markno{01}& 最小奇公差的有限核验 & 精确值与计算方法 & $3$--$13$\\
+\markno{02}& 三个相邻长度，中间能高出多少？ & 无穷族与逐点下界 & $14$--$35$\\
+\markno{03}& 一个最小公差能比两边大多少倍？ & 高峰频率与间距 & $36$--$52$\\
+\markno{04}& 下一个最小公差会升还是降？ & 局部形状与比值 & $53$--$65$\\
+\markno{05}& 一个通常给出精确最小值的公式 & 例外集与极限分布 & $66$--$96$\\
+\markno{06}& 最小奇公差通常有多大？ & 三次尺度与构造 & $97$--$120$\\
+\markno{07}& 每个长度都能用多大的公差实现？ & 统一上界 & $121$--$142$\\
+\markno{08}& 最长同色等差数列从哪里开始？ & 起点、密度与间隔 & $143$--$156$\\
+\markno{09}& 固定最长长度，能有多少奇公差？ & 计数与二进制形状 & $157$--$169$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\sub{三个阅读入口}
+若关心如何精确求值，先看第 1 篇的两块法与两次穷举，再读第 5 篇首页的整数公式。公式可能高估或低估，精确值的核验独立于该公式。
+
+若关心奇偶差异和相邻变化，先看第 3 篇第 1、13、14 页与第 4 篇第 1 页，再读第 5 篇的两个主定理。门槛取十六倍时，比例不收敛。门槛取十六与六十四之间任一固定值，比例就收敛到 $1/16$。
+
+若要逐项审阅渐近论证，可依次读第 6、7、5 篇，再读第 2、4、3 篇。第 2 篇用到了第 5 篇的差分工具。第 8、9 篇的起点与计数可以分别阅读。
+\sub{仍待解决}
+在第 2 篇的尖峰子列上，能否把中间长度的下界指数由 $13/5$ 提高到 $3$？第 5 篇典型公式失效的目标，能否直接从二进制数位识别？第 9 篇的计数指数 $r_n$，是否有不必逐个生成自动机的计算方法？
+\end{document}

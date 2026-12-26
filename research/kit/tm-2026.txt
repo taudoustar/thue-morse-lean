@@ -1,0 +1,22 @@
+Q 1048576 m 519 T 4096 d 544210425 x 3296904349203
+word length 3 classes 4
+word length 5 classes 16
+word length 9 classes 256
+word length 17 classes 5540
+word length 33 classes 22381
+word length 65 classes 49892
+bad adjacent pairs 12356
+word length 129 classes 100096
+bad adjacent pairs 0
+PASS: 2097152 starts tested by exact equivalence classes
+Q 4194304 m 2075 T 16384 d 8703178725 x 52750456985679
+word length 3 classes 4
+word length 5 classes 16
+word length 9 classes 256
+word length 17 classes 17674
+word length 33 classes 87821
+word length 65 classes 199352
+bad adjacent pairs 59076
+word length 129 classes 400128
+bad adjacent pairs 0
+PASS: 8388608 starts tested by exact equivalence classes

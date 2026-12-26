@@ -1,0 +1,2 @@
+'TM.Spikes.spike_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TM.Spikes.at_915' depends on axioms: [propext, Classical.choice, Quot.sound]

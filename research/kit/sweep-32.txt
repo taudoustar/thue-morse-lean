@@ -1,0 +1,19 @@
+limit 3129153 K 32 B 4096 L 32 target 63 cap 4096 offsets 3326 high_per_row 27328
+processed 200 / 3326 in 1.40386 s
+processed 400 / 3326 in 1.50853 s
+processed 600 / 3326 in 1.62667 s
+processed 800 / 3326 in 1.72341 s
+processed 1000 / 3326 in 1.79993 s
+processed 1200 / 3326 in 1.8859 s
+processed 1400 / 3326 in 1.95251 s
+processed 1600 / 3326 in 2.01788 s
+processed 1800 / 3326 in 2.09243 s
+processed 2000 / 3326 in 2.14524 s
+processed 2200 / 3326 in 2.18134 s
+processed 2400 / 3326 in 2.22216 s
+processed 2600 / 3326 in 2.27041 s
+processed 2800 / 3326 in 2.30656 s
+processed 3000 / 3326 in 2.33809 s
+processed 3200 / 3326 in 2.36044 s
+processed 3326 / 3326 in 2.37944 s
+highs 90892928 lows 268435456 matched 5040107 extended 988328 found 2032

@@ -1,0 +1,614 @@
+\input{base}
+\newcommand{\notetitle}{孤立的极小值与尖峰}
+\fancyhead[L]{\color{sea}\ui\small 组合数论\quad\textbar\quad 研究札记}
+\fancyfoot[L]{\color{muted}\small\ui 证明稿\enspace · \enspace 2026 年 12 月 26 日}
+\hypersetup{pdftitle={Thue–Morse 数列中的孤立极小值与相邻尖峰}}
+\newcommand{\orig}{\href{https://arxiv.org/pdf/2501.05830v2\#page=7}{Joshi 和 Rust 的第 3.7 问}}
+\newcommand{\repo}{\href{https://github.com/taudoustar/thue-morse-lean/tree/f972bdcfc7b490e9dc68bd9b7fabf917edfdbc7d}{分类定理的 Lean 证明}}
+\newcommand{\xx}{\mathbin{\oplus}}
+\newcommand{\ddt}{\partial}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\two}{2^{\mathbb Z_{\ge0}}}
+\newcommand{\rr}{\mathcal R}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\bit}[1]{\text{\ttfamily #1}}
+\newcommand{\vp}{\nu_2}
+\newcommand{\cnt}{\mathcal C}
+\newcommand{\res}{\operatorname{rem}}
+\newcommand{\bol}{\boldsymbol}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\LL}{\mathcal L}
+\linespread{1.27}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\old}{《最小奇公差通常有多大？》}
+\newcommand{\oo}{n^{o(1)}}
+\newcommand{\dy}{\operatorname{pow}_2}
+\newcommand{\cost}{\mathsf C}
+\newcommand{\sml}{L^{o(1)}}
+\newcommand{\ip}{\operatorname{dist}}
+\newcommand{\rad}{\mathfrak r}
+\newcommand{\eqv}{\ \Longleftrightarrow\ }
+\newcommand{\cl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\dt}{\mathcal D}
+\newcommand{\osc}{\mathcal F}
+\newcommand{\prf}{《每个长度都能用多大的公差实现？》}
+\newcommand{\prev}{《最小奇公差的公式与分布》}
+\newcommand{\gap}{\mathfrak d}
+\begin{document}
+\titleline{三个相邻长度，中间能高出多少？}
+令 Thue--Morse 颜色 $t(x)$ 为非负整数 $x$ 的二进制数位和模二。记 $A(d)$ 为公差为 $d$ 时所有非负起点上最长同色等差数列的项数。$D(n)$ 为使 $A(d)=n$ 的最小正奇数公差。
+
+\begin{center}
+\begin{tabular}{@{}r|rrr@{}}
+目标 $n$ & $914$ & $915$ & $916$\\\midrule
+$D(n)$ & $73\,737$ & $4\,829\,738\,753$ & $73\,719$
+\end{tabular}
+\end{center}
+这三个数来自配套稿《最小奇公差的有限核验》。这种现象会出现无穷多次。\key{第 14 至 22 页把下文的 $5/2$ 进一步提高到 $13/5$。}
+
+\sub{定理一 \quad 无穷多个尖峰}
+取 $k\equiv1\bmod6$，$Q=2^k$，令
+\[
+                p=(Q-2)/9,\qquad n=p+5.
+\]
+固定任意 $\varepsilon>0$。对上述数列中充分大的 $k$，有
+\[
+  \boxed{\begin{aligned}
+             D(n-1)&=9(Q+1),\\
+             D(n)&> n^{5/2-\varepsilon},\\
+             D(n+1)&=9(Q-1).
+         \end{aligned}}
+\]
+特别地，中间一项与两边较大者的比值至少为 $n^{3/2-o(1)}$。例中的 $k=13$ 给出 $n=915$。渐近证明不用于确定这个具体数的最小性。
+
+\sub{定理二 \quad 比主稿更大的逐点范围}
+取任意 $\varepsilon>0$。当 $N$ 充分大，若正奇数 $d\le N^{5/2-\varepsilon}$ 且 $A(d)\ge N$，则必有
+\[
+                    d=m(Q+s),\quad Q\text{ 为二幂},\quad
+              s=\pm1,\quad m\text{ 为正奇数}.
+\]
+此时 $Q/m\le A(d)\le Q/m+7$。本结论没有例外公差。
+
+\thinrule
+\captiontext{这是研究证明稿，使用\old{}的分解、\prf{}的投影及\prev{}的差分推论。渐近结论尚未经过同行评审或 Lean 验证。第 11 页的两条长度等式已有 Lean 证明。}
+
+\newpage
+
+\titleline{长时间逐项同色或反色的代价}
+\sub{引理一 \quad 两步长的乘积}
+设不同的正奇数 $a,b$ 和非负整数 $x,y$ 满足
+\[
+            t(x+ia)\xx t(y+ib)=\text{常数}
+                        \qquad (0\le i<L).\tag{1}
+\]
+对任意 $\epsilon>0$ 和充分大的 $L$，必有
+\[
+                            ab>L^{3/2-\epsilon}.
+\]
+其中 $\xx$ 表示异或。与\prev{}第 3 页的引理一相比，这里要求乘积更小，结论是连一对都没有。
+
+\sub{指数与短步长}
+反设有无穷多反例。不妨 $a>b$。以下取无穷子列，令有限多个正量 $z$ 的 $\log z/\log L$ 都有极限，称为指数。指数零的正量记为 $L^{o(1)}$。由主稿\old{}第 3 页引理 1，若 $a=o(L)$，则 (1) 已迫使 $a=b$。故可写
+\[
+        a=L^{1+t+o(1)},\qquad b=L^{s+o(1)},\qquad
+                    t,s\ge0,\qquad t+s<1/2 .\tag{2}
+\]
+此处标量 $t$ 是指数，颜色始终写作带自变量的 $t(x)$。
+
+考虑至多六条非负输入的仿射数列。若步长为偶数，拆去其最大的二幂因子，低位只贡献常数。若步长为负，用足够大的 $2^k-1$ 减去整列输入，颜色仍只改变一个常数。由\prf{}第 9 页投影引理，若正奇步长为 $u_j<T_0$，$T_0$ 为二幂，颜色异或在超过 $128T_0$ 个连续下标上恒定，则
+\[
+   \bigcup_j\{-(v_j+h)u_j^{-1}:1\le h\le u_j\}\pmod{T_0}\tag{3}
+\]
+的各点总重数均为偶数。$v_j$ 为截距。可在公共下标中平移原点。
+
+\key{所以三条步长的指数都严格小于段长指数的非零步长数列，颜色异或不可能恒定。} 取合适的 $T_0$，总重数就是三个奇数之和。
+
+\newpage
+
+\titleline{从第一次变化处选择一个尺度}
+使用\prev{}第 6 至 10 页的推论二，取段长 $M=L$，二幂 $K$ 满足 $\log K\ge(\log L)^{2/3}$ 且 $K=L^{o(1)}$，令
+\[
+                        P=K^8,\quad H=P^{50},\quad \xi=P^{100}/L .
+\]
+取 $R_0$ 为不小于 $P^{300} b$ 的最小二幂，$R_1$ 为不超过 $L/P^{300}$ 的最大二幂。找出这一区间里最小的二幂 $S$，使
+\[
+                             \|a/S\|\ge1/8 ,
+\]
+其中 $\|\cdot\|$ 表示到最近整数的距离。
+
+\sub{不存在这样的二幂时}
+若在相邻两级都未达到 $1/8$，最近的二幂倍数不变。故 $a=A R_1+z$，$0<|z|\le R_0$。按 $R_1$ 把 $x+ia$ 拆为高低位，商 $\lfloor(x+iz)/R_1\rfloor$ 至多切换 $L^{s+o(1)}$ 次。取一段长度指数至少为 $1-s$ 的下标使这个商固定。颜色异或化为步长 $A,z,b$ 的三列。三者指数至多 $\max(t,s)$，与第 2 页矛盾。
+
+\sub{存在时得到低频率}
+令 $R=2S$ 并取首步步数一。$a$ 到 $R/2$ 的倍数的距离至少 $R/16$，且 $b\le R/P$。$R\ge64K$，$P^{120}R\le L/P^{110}$。上述推论给出二幂 $V$ 和整数 $w,h$，使
+\[
+ \begin{gathered}
+  P^{120}R\le V\le a L^{o(1)},\quad
+ 0<\max(|w|,|h|)\le H,\\
+                   \|w a/V+h a/R\|<\xi .
+ \end{gathered}\tag{4}
+\]
+这里 $w\ne0$，因为 $a$ 奇且 $H<R<1/\xi$。换号使 $w>0$。$w+hV/R$ 与 $V$ 的最大公因数至多 $w$，故 (4) 中的距离非零，$V>1/\xi$。
+
+\newpage
+
+\titleline{两个极端尺度都只剩三列}
+记 $W=V/R$。用 $\rho,1+v,\omega$ 分别表示 $R,V,W$ 的指数。由 (4)，
+\[
+ \begin{gathered}
+ s\le\rho\le1,\quad 0\le v\le t,\quad \omega=1+v-\rho,\\
+    (w+hW)a=kV+e,\quad wa=jW+e,\quad
+     j=kR-ha,\qquad 0<|e|\le L^{v+o(1)} .\tag{5}
+ \end{gathered}
+\]
+$j$ 正且指数为 $t-v+\rho$。以下限制到下标 $wi$ 时，仍有 $L^{1+o(1)}$ 项。若 $h=0$，按 $V$ 拆位，$\lfloor(x+ie)/V\rfloor$ 切换至多 $L^{o(1)}$ 次。在长段上步长 $k,e,wb$ 的指数至多 $\max(t,s)$，矛盾。故 $h\ne0$。
+
+\sub{若 $\rho\le\max(s,v)$}
+按 $W$ 拆开 $wa=jW+e$。商 $\lfloor(x+ie)/W\rfloor$ 切换至多 $L^{\rho+o(1)}$ 次，在长度指数至少 $1-\rho$ 的一段上取固定值。三步长为 $j,e,wb$。因 $t-v+\rho\le t+s$，所有指数严格小于 $1/2$，与 (3) 矛盾。
+
+\sub{若 $\rho>\max(s,v)$}
+此时 $S$ 远大于 $R_0$。因为 $S$ 是第一次达到门槛的尺度，
+\[
+             T=S/2,\qquad R=4T,\qquad
+                     a=A' T+z,\quad |z|\le R_0,\quad A'\text{ 奇}.\tag{6}
+\]
+确实，前一尺度的最近倍数仍为 $R_0$ 时的最近倍数。若 $A'$ 偶，$S$ 处仍到不了门槛。$z$ 也为奇数。
+
+若 $\rho=1$，按 $T$ 拆 (6)。在长度指数至少 $1-s>1/2$ 的一段上，步长为 $A',z,b$，其绝对值的指数均小于 $1/2$，仍与 (3) 矛盾。于是只剩
+\[
+                  \max(s,v)<\rho<1,\qquad \omega>v.
+\]
+
+\newpage
+
+\titleline{把所有短二幂项列出来}
+用 $\alpha$ 表示 $|e|$ 的指数，$\theta$ 表示 $|z|$ 的指数。由 (5)(6)，
+\[
+          0\le\alpha\le v<\omega,\qquad 0\le\theta\le s<\rho .
+\]
+取最小正整数 $r$ 使 $r\omega>s$。将 (5) 的第一条整等式乘上有限几何和，再约去能被 $W^r$ 与 $T$ 公共整除的部分，得
+\[
+      w^r z\equiv e\sum_{j=0}^{r-1}(-hW)^j w^{r-1-j}
+                           \pmod{\min(W^r,T)} .
+\]
+确实，$a$ 可模 $T$ 换成 $z$，$V$ 是 $T$ 的倍数。右边指数为 $(r-1)\omega+\alpha<r\omega$。它也小于 $\rho$。若 $r=1$，这是由 $\alpha\le v<\rho$ 保证的。若 $r\ge2$，则 $\omega\le s$ 而
+\[
+      (r-1)\omega+\alpha\le s+v<1/2<1+v-\omega=\rho .
+\]
+两端都远小于模数，故同余实际为相等。再乘回 $w+hW$，有
+\[
+             w^r(w+hW)(a-z)=w^r k V+e(-hW)^r.\tag{7}
+\]
+此处 $k$ 沿用 (5)。非零整数 $e$ 的最大二幂因子与 $w$ 的相同，因为 $a$ 为奇数，$V,W$ 的二幂远大于 $|w|$。
+
+\sub{二进制阶限定了段数}
+左边的最大二幂因子指数为 $\rho$，因为 $a-z=A'T$ 且 $A'$ 奇。右边第一项的二幂因子指数至少 $1+v>\rho$，第二项为 $r\omega$。因而
+\[
+             \rho=r\omega,\quad \omega=(1+v)/(r+1),\quad
+             \theta=(r-1)\omega+\alpha .
+\]
+若 $r\ge3$，则 $s\ge(r-1)\omega\ge1/2$，与 (2) 矛盾。所以 $r=1$ 或 $2$。
+
+\newpage
+
+\titleline{选出不会同时进位的区间}
+将上页的有限和再多展开一项。以 $w^{r+1}$ 乘 $a$，则低次各项为
+\[
+          e(-hW)^j w^{r-j}\qquad (0\le j\le r).
+\]
+剩下的量能被 $\min(V,W^{r+1})$ 整除，这个二幂的指数为 $1+v$。约去左系数中的全部二因子，再将第 $1$ 至 $r$ 项的系数二因子各自并入二幂，得到
+\[
+        q a=A V'+B T'+b_1 W'+c .\tag{8}
+\]
+这里 $q$ 是 $L^{o(1)}$ 的正奇数，$V',T'$ 是指数为 $1+v,\rho$ 的二幂。$r=1$ 时省去 $b_1 W'$ 项，$r=2$ 时 $W'$ 为指数 $\omega$ 的二幂。$B,c$ 和出现时的 $b_1$ 均为非零奇数，绝对值指数均为 $\alpha$。由于低次各项指数至多为 $\rho+\alpha<1+v$，$A$ 是正整数，指数为 $t-v$。
+
+\sub{两个商的相位差会缓慢改变}
+限制到下标 $qi$，置 $X_i=x+qai$。记
+\[
+                     F_i=X_i/T',\qquad G_i=X_i/V' .
+\]
+把 $(w+h V/R)a=kV+e$ 除以 $V$。因为 $V'/V,T'/R$ 是指数为零的二幂之比，清去这两个比值的分母，便有
+\[
+       u G_i+g F_i\equiv \phi+\tau i\bmod1,\qquad
+              |\tau|=L^{\alpha-1-v+o(1)} ,\tag{9}
+\]
+其中 $u,g$ 是非零整数，绝对值均为 $L^{o(1)}$，$\phi$ 为常数，$\tau\ne0$。
+
+给定任意小的固定 $\delta>0$，可在下标的中间一半取长 $L^{1+o(1)}$ 的区间 $I$，使
+\[
+              \norm{uG_i+gF_i}>L^{\alpha-v-\delta/4}\qquad(i\in I).\tag{10}
+\]
+事实上，相位在实线上走过的长度为 $L^{\alpha-v+o(1)}$，与每个整数的上述邻域相交部分合计只占 $o(1)$ 比例。删去这些部分后只剩至多 $L^{o(1)}$ 段。
+
+\newpage
+
+\titleline{只有一个中间块的情形}
+设 $r=1$，此时 $\omega=\rho=(1+v)/2$，$\alpha=\theta\le s$。在两个相邻的长区间上，低位进位会使中位截距改变一，而高位没有进位。
+
+\sub{找到一次单独的进位}
+取实数 $\mu>\max(t-v,s)$，使 $\mu+v<\omega$。这总能做到，因为 $t<1/2$ 且 $s+v\le s+t<1/2$。令 $T_0=L^{\mu+o(1)}$ 是二幂，取 $\delta>0$ 足够小。置
+\[
+       C_i=\cl{(x+ci)/T'},\qquad E_i=\cl{(x+ci+B T'i)/V'} .
+\]
+$F_i$ 模一每步走 $c/T'$，绝对值为 $L^{\alpha-\omega+o(1)}$。在 $I$ 的中间必有一次 $C_i$ 改变一的地方。在它前后各 $200T_0$ 步内，$C_i$ 无其他变化，且
+\[
+               \norm{F_i}\ll T_0 |c|/T'=o(L^{\alpha-v-\delta/2}).
+\]
+故 (10) 使 $\norm{G_i}$ 大于 $L^{\alpha-v-\delta/2}$。而 $G_i$ 除去整数斜率 $A$ 后，每步至多改变 $L^{\alpha-\omega+o(1)}$，所以 $E_i$ 在这整段上不变。
+
+\sub{比较两侧的投影}
+在两侧各取超过 $128T_0$ 项。(1) 化为四列输入的颜色异或恒定
+\[
+       Ai+E_i,\quad Bi+C_i-(V'/T')E_i,\quad
+       x+ci-T'C_i,\quad y+qbi .
+\]
+对两侧分别应用 (3)，同用原下标 $i$ 书写截距。步长为负时从所在块的上端点取补数。高位步长若为偶数，两边拆去同样二因子后的截距仍相同。低位截距改变 $\pm T'$，不影响模 $T_0$ 的投影。最后一列没有改变。
+
+只有中间一列的截距改变一。这一列的投影为长度 $|B|$ 的非空真区间乘模 $T_0$ 的一个可逆因子。区间平移一后集合不同，违反两次投影中各点的总重数都是偶数。
+
+\newpage
+
+\titleline{两个中间块需要比较相隔较远的区间}
+设 $r=2$。此时 $\rho=2\omega,\ \omega=(1+v)/3$，且 $s\ge\theta=\omega+\alpha\ge1/3$，所以 $v\le t<1/6$。这次 $b$ 可能大到无法在短区间上直接投影。我们将两段错开一个二幂步数，使 $b$ 只贡献常数。
+
+\sub{选择比较距离}
+取 $\mu$ 略大于 $t$，再取 $\delta>0$ 足够小，使
+\[
+          \mu+t+2\delta<\omega,\qquad s+\mu+2\delta<2\omega-v.
+\]
+这可行，因为 $2t<1/3$ 且 $s+t<1/2<(2-v)/3$。令 $T_0,H_0$ 是二幂，分别具有指数 $\mu,\ 2\omega-v-\delta$。置
+\[
+ \begin{aligned}
+ C_i&=\cl{(x+ci)/W'},\\
+ D_i&=\cl{(x+ci+b_1W'i)/T'},\\
+ E_i&=\cl{(x+ci+b_1W'i+B T'i)/V'} .
+ \end{aligned}
+\]
+对 $i\mapsto i+H_0$，$C_i$ 的增量恰为 $cH_0/W'$。$D_i$ 的未取整表达式增加
+\[
+            b_1 H_0 W'/T'+\lambda,\qquad \lambda=c H_0/T',
+\]
+$E_i$ 的则增加
+\[
+            B H_0 T'/V'+\zeta,\qquad \zeta=(b_1 W'+c)H_0/V' .
+\]
+这三个整数主项均被 $T_0\,2^{\vp(A)}$ 整除。因为 $W',T'/W',V'/T'$ 的指数均为 $\omega$，而 $\omega-v-\delta>\mu+t-v$。
+两个余量的绝对值均为 $L^{\alpha-v-\delta+o(1)}=o(1)$。
+
+\sub{要求其中一个余量跨过整数}
+在 (10) 的 $I$ 中取一段，使 $F_i$ 在模一意义下位于 $-\lambda/2$ 两侧各 $|\lambda|/8$ 以内。这样的段可取长 $L^{\omega-v-\delta+o(1)}$。这是因为 $F_i$ 除去整数斜率后每步单调走 $(b_1 W'+c)/T'$，绝对值为 $L^{\alpha-\omega+o(1)}$。
+
+\newpage
+
+\titleline{只有一条投影平移了一格}
+在上页所取的段上，$\lambda$ 跨过一个整数，而 (10) 使 $\norm{G_i}>L^{\alpha-v-\delta/2}>|\zeta|$。记 $\Delta Y_i=Y_{i+H_0}-Y_i$。于是
+\[
+ \Delta C_i=cH_0/W',\quad
+ \Delta D_i=b_1 H_0 W'/T'+\sgn(c),\quad
+ \Delta E_i=B H_0 T'/V' .\tag{11}
+\]
+这些等式对整段成立。两个下标都在允许范围内，因为 $H_0=o(L/q)$。
+
+\sub{取得足够长的固定段}
+此段内 $D_i,E_i$ 不变，因为各自的实数表达式连续行走，前者一直在同一个整数的一侧，后者距整数远大于一步的大小。$C_i$ 的切换间距为 $L^{\omega-\alpha+o(1)}$。另一个商 $\lfloor(y+qbi)/H_0\rfloor$ 的切换间距为 $L^{2\omega-v-\delta-s+o(1)}$。这两个指数与原段的指数都大于 $\mu$，故仍有超过 $128T_0$ 项的连续子段使两商各自固定。
+
+将 (1) 在这段和相隔 $H_0$ 的一段作异或。另一列 $y+qbi$ 的低 $H_0$ 块余数相同，高位各为常数。$X_i$ 的最低块余数也完全相同。因此只剩以下三列和它们平移后的三列，颜色异或恒定
+\[
+   Ai+E_i,\qquad Bi+D_i-(V'/T')E_i,\qquad
+                 b_1i+C_i-(T'/W')D_i .
+\]
+对六列应用 (3)，步长绝对值均小于 $T_0$，负步长照旧取补数。
+
+\sub{由截距得到矛盾}
+高位截距差为 $A H_0+\Delta E_i$，拆去步长的二因子后仍被 $T_0$ 整除。右列的截距差也被 $T_0$ 整除，因为 $T'/W'$ 是更大的二幂。中列的截距差却模 $T_0$ 为 $\pm1$，由 (11) 可知。所以两份中列投影不同，其他列两两抵消。这和每一点必须出现偶数次矛盾，完成引理一的证明。\done
+
+\newpage
+
+\titleline{从两条颜色串回到公差}
+采用主稿\old{}引理 6 及紧随其后的分块步骤。若 $d$ 为奇数，$d\le N^{5/2-\varepsilon}$ 且 $A(d)\ge N$，则
+\[
+ \begin{gathered}
+              q d=aQ+\sigma b,\quad Q\text{ 为二幂},\quad \sigma=\pm1,\\
+   \gcd(q,a)=1,\quad q=N^{o(1)},\quad b/Q\le N^{-1+o(1)},\\
+               ab\le dN^{-1+o(1)}\le N^{3/2-\varepsilon+o(1)} .
+ \end{gathered}
+\]
+这里 $a,b,q$ 均为正奇数。按下标 $qi$ 取项，按 $Q$ 拆位，在长度 $L=N^{1-o(1)}$ 的共同分段上得到 (1)。必要时把低位取补数。引理一迫使 $a=b=m$。
+
+\sub{除去分母}
+现在 $m\le N^{3/4-\varepsilon/2+o(1)}$，远小于 $L$。主稿第 14 页的短步长论证给出 $q=1$。简述如下。若 $q>1$，也同时取 $qi+1$ 的项。在商
+\[
+             c_r=\lfloor(x+rd+\sigma mi)/Q\rfloor,\quad r=0,1
+\]
+各自固定的公共分段上，用主稿引理 1 取略大于 $\max(m,q+1)$ 的二幂模数 $T$。有 $T\mid Q$，两列起点的同余给出 $q(c_1-c_0)\equiv m\bmod T$。而绝对差小于 $q+1$，所以 $q\mid m$，与互素性矛盾。
+
+于是 $d=m(Q+\sigma)$。因 $Q/m\ge N^{1-o(1)}$，$m=o(Q/m)$，主稿第 16 至 18 页给出
+\[
+                       Q/m\le A(d)\le Q/m+7 .
+\]
+定理二得证。\done
+
+\sub{读出最小公差}
+对于给定 $n$，若只关心 $d\le n^{5/2-\varepsilon}$，只需枚举二幂 $Q$ 和 $(Q/n)\le m\le Q/(n-7)$ 中的正奇数。由于 $m=O(n^{3/4})$，每个区间很短。同一 $n$ 甚至不可能有两组不同的 $(Q,m)$，见下页。
+
+\newpage
+
+\titleline{两个较小的值之间夹着一个大值}
+取 $k\equiv1\bmod6,\ Q=2^k$。因 $2^6\equiv1\bmod9$，有 $Q=9p+2$。计算 $d=9(Q+s_0)$ 的两个符号。这里用 $s_0=\pm1$ 表示待试的符号。对充分大 $k$，主稿第 16 至 18 页的端部判据完全适用。
+
+\sub{只需九个余数}
+对余数 $0\le r<9$，令 $c=p+[r<2]$。两端的起始参数是 $9-r,\ r+9[r<2]-1$。令 $\delta=(1-s_0)/2$。将每端的起始参数减去 $\delta$，随后每次加九。若开始为零，由于 $k$ 奇，该侧不可延伸。否则延伸量是开头二进制阶奇偶性保持相同的项数，至多三。两端可以独立实现。列出 $c-p$ 加两端延伸量的结果
+\[
+\begin{array}{c|rrrrrrrrr}
+ r &0&1&2&3&4&5&6&7&8\\\hline
+ s_0=+1 &3&3&4&2&4&4&4&2&4\\
+ s_0=-1 &5&5&1&2&3&6&3&2&1
+\end{array}
+\]
+所以 $A(9(Q+1))=p+4$，$A(9(Q-1))=p+6$。这两条等式对所有 $k\ge13$、$k\equiv1\bmod6$ 都成立，见 Lean 定理 \texttt{TM.Spikes.spike\_sides}。
+
+\sub{没有第二组参数}
+只须考虑 $0<\varepsilon<1$。若 $\tilde d\le n^{5/2-\varepsilon}$ 给出 $n-1,n,n+1$ 中的任一长度，则以 $N=n-1$ 应用定理二，指数余量改为 $\varepsilon/2$。有 $\tilde d=m'(Q'+s')$，$m'=O(n^{3/4})$，且
+\[
+                          |Q'/m'-Q/9|\le 10 .
+\]
+若两商不同，差至少为 $\min(Q',Q)/(9m')\gg n^{1/4}$，不可能。若相同，因乘数为奇数、分子为二幂，必有 $m'=9,\ Q'=Q$。于是两边都是精确最小值，中间无这样小的公差。定理一成立。\done
+
+相同论证对上页任意两组参数也成立。设 $Q'\ge Q$，不同商之差至少为 $Q/(mm')\ge(n-7)/m'$，趋于无穷。
+
+\newpage
+
+\titleline{尖峰周围有一段稀疏区间}
+\sub{推论一 \quad 在较长的邻域里只有两个小值}
+固定 $m_0$ 为正奇数，令 $Q_0$ 为趋于无穷的二幂，$X=Q_0/m_0$。给定 $\epsilon>0$，对充分大的 $X$，在所有满足
+\[
+                           |n-X|\le X^{1/4}
+\]
+的整数中，只有 $A(m_0(Q_0+1))$ 和 $A(m_0(Q_0-1))$ 可能使 $D(n)\le X^{5/2-\epsilon}$。这两个长度可能相同。对 $0<\epsilon<1$，这两个长度确实满足条件。
+
+只需先证 $0<\epsilon<1$。若有这样的 $D(n)$，用定理二和稍小的指数余量，得到
+\[
+         D(n)=m(Q+s),\qquad m\ll X^{3/4-\epsilon/4},
+                           \qquad |Q/m-X|\le X^{1/4}+7 .
+\]
+若 $Q\ge Q_0$ 且商不同，则差至少 $X/m\gg X^{1/4+\epsilon/4}$。若 $Q<Q_0$ 则差至少 $(Q/m)/m_0$。两种都不可能。对大的 $\epsilon$ 先将其缩小即可。\done
+
+\sub{推论二 \quad 典型公式会向两侧失效}
+以 $\dt(n)$ 表示\prev{}第 1 页的预测。对定理一的 $n$，区间 $Q/(p+1)<m\le Q/p$ 只含 $9$。若有更小的可行二幂，将分子分母同步放大就会在这里得到偶数，矛盾。因为 $p\equiv2\bmod4$，公式给出 $9(Q+1)$。故
+\[
+                        \frac{D(n)}{\dt(n)}\ge n^{3/2-o(1)} .
+\]
+反过来，令 $n=2^k$ 且 $k$ 为充分大的奇数。由配套稿《最长同色等差数列从哪里开始？》第 3 页及推论一，$D(n)=n-1$。但预测的分母为 $n^2/2$，乘数为 $n/2+3$。确实，前一级 $n^2/4$ 对应的区间为
+\[
+             \left(n/4+1+\frac4{n-4},\
+                        n/4+7/4+\frac{49}{4(n-7)}\right],
+\]
+不含整数，本级直接加倍即可。因此此时 $D(n)/\dt(n)\sim4/n^2$。
+
+\newpage
+
+\titleline{次三次量级中的每个常数都能出现}
+\sub{推论三 \quad 最小公差的幂次尺度}
+固定 $1<\gamma<3$。对每个实数 $c>0$，都有一列长度 $n\to\infty$ 使
+\[
+                            \frac{D(n)}{n^\gamma}\longrightarrow c .
+\]
+这条推论只需主稿的计数估计。在 $\gamma<5/2$ 时，定理二还可以把下文的选择变成指定乘数的显式构造。
+
+\sub{选择乘数}
+给定很大的二幂 $Q$，令
+\[
+  M=c^{1/(1+\gamma)} Q^{(\gamma-1)/(1+\gamma)},\qquad N=\lfloor Q/(2M)\rfloor .
+\]
+取 $M\le m\le(1+1/\log Q)M$ 的所有奇数，记 $d=m(Q-1)$，$n=A(d)$。因 $M\asymp N^{(\gamma-1)/2}=o(N)$，主稿端部判据给出 $n=Q/m+O(1)\ge N$。不同 $m$ 得到的 $n$ 不同，且一致地有
+\[
+             \frac{d}{n^\gamma}
+                   =(1+o(1))\frac{m^{1+\gamma}}{Q^{\gamma-1}}=c+o(1).
+\]
+
+\sub{有多少个会被更小的公差抢先实现？}
+所有 $d$ 均不超过某个 $X=C_0 N^\gamma$。由主稿第 15 页 (11) 及第 21 页，对 $d'\le X,\ A(d')\ge N$，除 $O(N^{\gamma-2+o(1)})$ 个外，均能表示为 $m'(Q'+s')$，$m'=o(N)$ 且最长长度与 $Q'/m'$ 相差至多七。若 $A(d')=n$，用第 11 页的分离论证得 $Q'=Q,m'=m$，此时 $d'\ge d$。
+
+因为 $\gamma-2<(\gamma-1)/2$，例外公差数远小于候选乘数数目 $\gg M/\log Q$。故至少有一个 $m$ 给出真正的最小值。对 $\gamma<5/2$，定理二直接排除所有例外，可取不小于 $M$ 的最小奇数。取 $Q\to\infty$ 即得结论。\done
+
+\thinrule
+\captiontext{因 $D(n)=n-1$ 在第 12 页的子列上成立，零也是聚点。取 $\gamma=1$ 时规律不同，有限聚点恰为正奇数的平方，见配套稿《最长同色等差数列从哪里开始？》第 14 页。}
+\newpage
+
+\titleline{加强版 \quad 把 $5/2$ 提高到 $13/5$}
+\sub{定理三}
+定理一和二中的 $5/2$ 都可以改成 $13/5$。因此定理一中，中间一项与两边较大者之比至少为 $n^{8/5-o(1)}$。证明只需加强引理一
+\[
+                    a\ne b\quad\Longrightarrow\quad ab>L^{8/5-\epsilon}
+\]
+对固定 $\epsilon>0$、充分大的 $L$ 成立。下文反设有无穷多反例，沿用 (1) 至 (11) 的记号，唯一改变是将 (2) 放宽到
+\[
+                 t+s<3/5,\qquad 0\le v\le t,\qquad 0\le\alpha\le v .
+\]
+各参数在原来引入的位置开始使用。第 3 页取 $R_0,R_1,S$ 的方法不变。但是原来用于排除若干边界情形的不等式不够了。下面补上这些情形，并重做后半段的参数选择。
+
+\sub{用到原引理一的四列版本}
+设一列的正奇步长为 $M^{1+u+o(1)}$，另外三列的正奇步长至多为 $M^{z+o(1)}$。若 $u,z\ge0,\ u+z<1/2$，四列颜色异或不能在连续 $M$ 项上恒定。
+
+沿用第 2 至 9 页的原证明。为免混淆，此处只用原界 $1/2$。将 $b$ 换成三个较小步长的最大值，$s$ 用 $z$ 代替，$t$ 用 $u$ 代替。第 3 页的差分推论允许另外三列。第 3 至 4 页原来用三列的总重数为奇来排除的情形，现在有五列，(3) 仍适用。
+
+第 7 页两侧各有六列，另外三列在两次投影中完全相同。第 9 页的两个平移段需同时避开三个小步长造成的商切换。每一组切换间距都远大于 $T_0$，在原段内合计只切成 $o(\text{段长}/T_0)$ 段，仍可取超过 $128T_0$ 项。相隔 $H_0$ 的两段异或后，三列都只贡献常数。因此仍只对六列作投影，原证明成立。
+
+\newpage
+
+\titleline{当大步长的最高一组数位已经分开}
+\sub{没有 $S$，或者 $\rho=1$}
+这两种情形都给出
+\[
+                 a=A T+z,\qquad T=L^{1+o(1)},\quad
+                 A=L^{t+o(1)},\qquad |z|\le L^{s+o(1)} ,
+\]
+其中 $T$ 为二幂，$z$ 为非零奇数。设 $|z|$ 的指数是 $\theta$。若 $\theta=0$，按 $T$ 拆位的商只切换 $L^{o(1)}$ 次，三列投影立刻给出矛盾。若 $\rho=1$ 时尚未使用 (4)，直接由首次变化得到 (6) 即可。
+
+\sub{强迫商的增量取到相邻的两个整数}
+设 $\theta>0$。取 $s+t<\beta<1$，二幂 $J=L^{\beta+o(1)}$。令
+\[
+    C_i=\cl{(x+zi)/T},\qquad
+    \Delta_i=C_{i+J}-C_i,\qquad zJ=mT+r_0,\quad 0\le r_0<T .
+\]
+因 $z$ 奇，$J\le r_0\le T-J$。当 $x+zi\bmod T$ 分别在 $[0,T-r_0)$ 和 $[T-r_0,T)$ 时，$\Delta_i$ 分别为 $m,m+1$。在中间一半下标中，两种情形都包含整块宽 $J$ 的余数区间，且块起点为 $J$ 的倍数。事实上，$x+zi$ 走过远多于一整周期，每步远小于 $J$。
+
+在每一种情形中，取一段使 $\lfloor(x+zi)/J\rfloor$ 和 $\lfloor(y+bi)/J\rfloor$ 都固定。可各取长至少 $L^{\beta-s+o(1)}$ 的段，因为穿过一整块的步数分别与 $J/|z|,J/b$ 同阶。在每段上，(1) 在 $i,i+J$ 作异或。按 $J$ 看低位，这两项余数相同，$y+bi$ 的两个商都固定。$X_i=x+ai$ 的 $T$ 块余数在每段和对应的平移段也各限于一个宽 $J$ 的块。于是仅有两列
+\[
+                     Ai+C_i,\qquad A(i+J)+C_{i+J}
+\]
+的颜色异或恒定。因段长远大于 $A$，由主稿引理 1，拆去 $A$ 的二因子后两截距模二相同。若 $A$ 为奇数，这与 $\Delta_i$ 有两种奇偶性矛盾。
+
+\newpage
+
+\titleline{补齐偶数步长的细节}
+在上页的第二种来源，即 (6) 中，$A$ 原本就是奇数。第一种来源只知道 $A$ 是整数。如果 $A$ 为偶数，拆去二因子时会出现取整，不能直接从相邻的两个增量推出矛盾。这里给出可同时处理两种来源的选择。
+
+\sub{选择最高组数位的最低非零位}
+令 $T_1=2^{\vp(A)}T,\ A_1=A/2^{\vp(A)}$，记 $2^{\vp(A)}$ 的指数为 $\lambda\le t$。若 $\lambda=0$，以 $T_1,A_1$ 代替 $T,A$，上页的证明原样适用。若 $\lambda>0$ 且 $\theta>\lambda$，$|z|L/T_1$ 仍趋于无穷。仍取原来的 $J$，上页两类区间都能取到，且 $A_1$ 奇。
+
+若 $\theta\le\lambda$，则 $\lfloor(x+zi)/T_1\rfloor$ 只切换 $L^{o(1)}$ 次。在长 $L^{1+o(1)}$ 的一段上按 $T_1$ 拆位，得到步长为 $A_1,z,b$ 的三列，均远小于段长，(3) 矛盾。至此没有 $S$ 或 $\rho=1$ 的情形全部排除。
+
+\sub{接下来的几个分界}
+其余情形都满足 (4)(5)，其中 $\omega=1+v-\rho>v$。若 $h=0$，第 4 页的三列投影仍有效，因为 $\max(t,s)<1$。下文设 $h\ne0$。记
+\[
+                    K_1=\min(W,R),\qquad \chi=\min(\omega,\rho).
+\]
+从 (5) 有 $wj+he\equiv0\bmod K_1$。因此
+\[
+          w^2a=A_0 W K_1-he W+we,\qquad A_0=(wj+he)/K_1 .\tag{12}
+\]
+当 $\rho>v$ 时，$j$ 的指数为 $t-v+\rho>v$，于是 $A_0$ 是正整数，指数为 $1+t-\omega-\chi$。式 (12) 即使不满足第 5 页的严格指数关系，仍可使用。下一页给出排除某些此类表示的工具。
+
+\newpage
+
+\titleline{一个步长分成三列后，另一个也必须分开}
+\sub{引理二}
+在 (1) 中允许先限制到下标 $qi$，$q$ 是绝对值为 $L^{o(1)}$ 的正奇数。若 $2/5<s<3/5$，且第一列颜色可在至多 $L^{1-\kappa+o(1)}$ 个连续区间上分别写成常数与三列颜色的异或，三列步长均非零，绝对值至多 $L^{\mu+o(1)}$，其中
+\[
+                        \mu<1/5,\qquad \kappa>2/5 ,
+\]
+则矛盾。允许 $\kappa$ 减小至仍大于 $2/5$ 的数。
+
+\sub{证明}
+取很小的固定 $\eta>0$。对指数处在 $[1/5-\eta,2/5+\eta]$ 中的任意二幂 $J$，令 $Y_i=y+qbi$。比较 $t(Y_i)$ 与 $t(Y_{i+J})$ 的一步差分。跨越分段边界的下标至多 $O((J+1)L^{1-\kappa+o(1)})$ 个。其他下标上，三列中每列平移 $J$ 步都保持自身输入模 $J$ 的余数。每列的一步差分只有在跨过 $J$ 块边界时才会改变，次数至多
+\[
+                      O(L^{1+\mu+o(1)}/J+L^{1-\kappa+o(1)}).
+\]
+两项合计至多 $L^{1-\delta_0}$，某个 $\delta_0>0$，取 $\eta$ 小于上述两个严格余量。
+
+所以 $\norm{qb/J}<1/8$。否则对 $Y_i,Y_{i+J}$ 用\prev{}第 10 页推论二的证明，令其 $R=2J,\ r_0=1$。该证明只用首个差分几乎处处为零，刚刚已验证。这里的段长为 $L^{1+o(1)}$，且可用 $K=\exp(O((\log L)^{2/3}))$ 的二幂。于是得到 (4) 形式的共振，但其模数 $V$ 至多为 $L^{\max(s,2/5+\eta)+o(1)}\ll L^{4/5}$。由于 $qb$ 奇，非零距离至少 $1/V$，恰为零也由第 3 页的最大公因数计算排除，矛盾。
+
+\newpage
+
+\titleline{五列投影与两个边界情形}
+所有这些 $J$ 处最近的倍数因此相同。取端点附近的二幂，可得
+\[
+           qb=M J_1+f,\quad J_1=L^{2/5+\eta+o(1)},\quad
+                        |f|\le L^{1/5-\eta+o(1)} .
+\]
+缩小 $\eta$ 使 $s>2/5+\eta$。$M$ 为正，指数小于 $1/5$，$f$ 为非零奇数。按 $J_1$ 拆位的商切换间距远大于 $L^{1/5}$。与上页的分段合在一起，仍有一段长度超过 $128$ 倍于略大于五个步长绝对值的最小二幂。三列变为五列，(3) 矛盾。引理二得证。\done
+
+\sub{先看 $\rho\le v$}
+按 (5) 的 $wa=jW+e$ 拆位，段长指数至少为 $1-\rho$，而三个步长的指数至多为 $\max(t,s)$。故只需考虑 $1-\rho\le\max(t,s)$。由 $s\le\rho\le v\le t$ 得 $\rho>2/5$，$t\ge1/2,\ s<1/10$。此时有 (6)，$W$ 是 $T$ 的倍数。写 $e=wz+lT$，则 $l$ 为非零整数，否则 (7) 取 $r=1$ 迫使 $\rho=\omega$，但 $\rho\le v<\omega$。$|l|$ 的指数不超过 $v-\rho$。
+
+将 (5) 乘四，用 $4a=A'R+4z$，得
+\[
+       4wa=(4k-hA')V-4hzW+4lT+4wz .
+\]
+这四项的系数绝对值指数依次为 $t-v,\theta,\le v-\rho,\theta$，都小于 $1/5$。从低到高依次按 $T,W,V$ 拆位，块宽的指数是 $\rho,1+v-2\rho,\rho$，全大于 $2/5$。每个商切换至多 $O(L^{1-\kappa_1})$ 次，某个 $\kappa_1>1/5$，因为未取整的商扣去整数斜率后每步至多改变系数除以块宽的量级。得到四列，另加 $4wb$ 一列。段长远大于步长，(3) 矛盾。
+
+\newpage
+
+\titleline{什么时候能把同余提升为等式？}
+\sub{若 $\rho=s>v$}
+仍先按 $wa=jW+e$ 拆位。除非 $1-s\le\max(s,t-v+s)$，否则三列均短于段长，(3) 矛盾。例外情形下有
+\[
+            s>2/5,\qquad s-v>2/5,\qquad \omega-v=1-s>2/5 .
+\]
+这里若 $s\ge1/2$，则 $v\le t<3/5-s$。否则由 $1-s\le t-v+s$ 立即得到第二式。于是 (12) 的三个系数指数均小于 $1/5$。确实，最高系数的指数为 $t-v+s-\min(s,\omega)$，至多为 $\max(t,2s+t-1)<1/5$，而 $\alpha\le v\le t<1/5$。
+
+约去 $w^2$ 的二因子，右边相应缩小 $W$ 和常数项，$K_1$ 不变。这样 $q$ 为奇数。按 $W$ 缩小后的二幂和 $K_1$ 相继拆位。两个块宽的指数减去 $\alpha$ 都大于 $2/5$。两次取整的商在扣除整数斜率后，每步改变至多 $L^{\alpha-\min(\omega,s)+o(1)}$，故能应用引理二。
+
+\sub{若 $\rho>\max(s,v)$}
+有 (6)，取第 5 页中的 $r$。需重证 $(r-1)\omega+\alpha<\rho$。当 $r=1$ 时显然。若 $r\ge3$，则 $\omega\le s/2<3/10$，所以 $(r-1)\omega+\alpha\le s+v<3/5<\rho$。
+
+当 $r=2$ 时，若 $\omega+\alpha\ge\rho=1+v-\omega$，则 $\rho>s\ge\omega\ge1/2$，因而 $t<1/10$。此时 (12) 中 $K_1=W$，最高系数的指数为 $1+t-2\omega\le t$。另两个系数的指数 $\alpha\le v<1/10$，两个块宽的指数 $\omega\ge1/2$。照上段再用引理二即矛盾。
+
+因此 (7) 以及 $\rho=r\omega,\ \theta=(r-1)\omega+\alpha$ 仍成立。若 $r\ge4$，则 $s\ge3/5$，故只剩 $r=1,2,3$。
+
+\newpage
+
+\titleline{只有一个中间块时的新参数}
+设 $r=1,\ \rho=\omega=(1+v)/2$。在 (8) 中，令 $g_0$ 为 $A$ 的奇部的指数，$g_0\le t-v$。此时 $\alpha=\theta\le s$。如果
+\[
+                      \max(g_0,s)<\omega-v ,
+\]
+第 7 页的证明依然成立。取 $\mu$ 在两边之间，高位列先拆去二因子即可。否则分两种情形。
+
+\sub{若 $s\ge\omega-v$}
+由 $s\ge(1-v)/2$ 和 $s+v<3/5$，得 $s>2/5,\ v<1/5$。因此 $t<1/5$。式 (8) 的三个系数的指数都小于 $1/5$，而 $\omega-\alpha\ge(1-v)/2>2/5$。如第 19 页一样按两块宽依次拆位，引理二给出矛盾。
+
+\sub{若 $g_0\ge\omega-v$}
+由 $t-v\ge g_0$，有 $t\ge\omega\ge1/2$，所以 $s<1/10$，且 $v\le 2t-1<1/5$。令
+\[
+                       j_0=\omega-\alpha>2/5 .
+\]
+切开第 7 页的两个商，仍能取一段长 $M=L^{j_0+o(1)}$ 使它们都固定。此段上有四列，拆去二因子、必要时取补数后，第一步长指数为 $g_0\ge(1-v)/2>2/5$，另三列至多为 $s<1/10$。
+
+若 $g_0<j_0$，则在 (3) 中第一列的不同元素个数远大于其他三列的总和，每一个都必须由另一列覆盖，矛盾。若 $g_0\ge j_0$，则
+\[
+                 g_0+s\le t-v+s<3/5<3j_0/2 .
+\]
+以 $M$ 为基准，取 $u=g_0/j_0-1,\ z=s/j_0$，有 $u+z<1/2$。第 14 页的四列结论同样给出矛盾。
+
+\newpage
+
+\titleline{两个或三个中间块都只需六条投影}
+取 $r=2$ 或 $3$。在 (8) 中，第 $j$ 次的二幂记为 $W_j$，指数 $j\omega$，系数记为 $B_j$，非零奇数且绝对值指数 $\alpha$。记 $W_r=T',\ B_r=B$，得
+\[
+    qa=A V'+\sum_{j=1}^r B_j W_j+c,\quad
+                   \omega=(1+v)/(r+1),\quad s\ge(r-1)\omega+\alpha .
+\]
+记 $\nu$ 为 $2^{\vp(A)}$ 的指数。取 $\mu$ 略大于 $\max(t-v-\nu,\alpha)$，使
+\[
+                 \mu+\nu+v<\omega,\qquad s+\mu<r\omega-v .
+\]
+第一式可行，因为左边可任意接近 $\max(t,\alpha+\nu+v)\le\alpha+t<3/5-(r-1)\omega<\omega$。第二式左边可低于 $3/5$。若 $r=2$，由 $v+(1+v)/3<3/5$ 得 $v<1/5$，故 $2\omega-v=(2-v)/3>3/5$。若 $r=3$，则 $v\le t<1/10$，$3\omega-v=(3-v)/4>3/5$。
+
+\sub{只保留最上面三块}
+沿用第 6 页的 (9)(10)，取充分小的 $\delta>0$。按第 8 页选取二幂 $T_0,H_0$，指数改为 $\mu,\ r\omega-v-\delta$。置
+\[
+   W'=W_{r-1},\quad b_1=B_{r-1},\quad c_*=c+\sum_{j=1}^{r-2}B_j W_j .
+\]
+在第 8 页定义 $C_i,D_i,E_i$ 时把 $c$ 换成 $c_*$，最低的 $W'$ 块整个保留。$C_i$ 增量是整数 $c_* H_0/W'$。计算 $D_i,E_i$ 增量时，只保留下列两个非整余量
+\[
+                   \lambda=cH_0/T',\qquad
+                   \zeta=(B_1 W_1+c)H_0/V' .
+\]
+其余各项都是 $T_0\,2^{\vp(A)}$ 的倍数，因为每项所含二幂的指数至少为 $\omega-v-\delta>\mu+\nu$。两个余量绝对值均为 $L^{\alpha-v-\delta+o(1)}$。
+
+\newpage
+
+\titleline{把加强后的界用于尖峰}
+在 (10) 的长区间内，$F_i$ 去掉整数斜率后每步移动的绝对值仍为 $L^{\alpha-\omega+o(1)}$，最高的剩余项是 $B_{r-1}W_{r-1}/T'$。所以照第 8 页取 $F_i$ 靠近 $-\lambda/2$ 的段，长度为 $L^{\omega-v-\delta+o(1)}$。$D_i$ 的增量在整数主项之外增加 $\sgn(c)$，$E_i$ 的增量只有整数主项。$C_i$ 的切换间距为 $L^{\omega-\alpha+o(1)}$，因 $|c_*|$ 的指数为 $(r-2)\omega+\alpha$。
+
+第 9 页另一个商的切换间距改为 $L^{r\omega-v-\delta-s+o(1)}$。因此仍能取超过 $128T_0$ 项的固定段。相隔 $H_0$ 的两段的最低 $W'$ 块逐项相同，另一列贡献常数。剩下的投影只有六个，高位先拆去二因子。由上页的整除关系，恰有一对截距差模 $T_0$ 为 $\pm1$，其余两对都为零，再次矛盾。加强的引理一得证。\done
+
+\sub{替换回原问题}
+在第 10 页中把 $5/2$ 换成 $13/5$。两步长乘积上界中的指数相应从 $3/2$ 变为 $8/5$。加强的引理一给出 $a=b=m$，且
+\[
+                   m\le N^{4/5-\varepsilon/2+o(1)} .
+\]
+所以 $q=1$ 以及精确长度的端部判据照旧成立。第 11 页中的不同商分离量由 $\gg n^{1/4}$ 变为 $\gg n^{1/5}$，同样趋于无穷。于是
+\[
+        \boxed{\quad D(n-1)=9(Q+1),\quad D(n)>n^{13/5-\varepsilon},
+                           \quad D(n+1)=9(Q-1).\quad}
+\]
+对定理一的数列及任意固定 $\varepsilon>0$，此式在充分大时成立。第 12 页的推论一若将半径换为 $X^{1/5}$，阈值便能换为 $X^{13/5-\epsilon}$。第 13 页中可以显式指定乘数的范围扩大为 $1<\gamma<13/5$。
+
+\thinrule
+\captiontext{目前仍未确定该尖峰子列上 $D(n)$ 的确切幂次。上界为 $O(n^3)$，下界的指数已达到 $13/5$ 以内的任意常数。}
+\end{document}

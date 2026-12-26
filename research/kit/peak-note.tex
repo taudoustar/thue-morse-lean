@@ -1,0 +1,412 @@
+\input{base}
+\newcommand{\notetitle}{Thue--Morse 数列的长同色等差数列}
+\fancyhead[L]{\color{sea}\ui\small 组合数论\quad\textbar\quad 研究札记}
+\fancyfoot[L]{\color{muted}\small\ui 证明稿\enspace · \enspace 2026 年 12 月 26 日}
+\hypersetup{pdftitle={Thue–Morse 数列中最长同色等差数列的起点与长度}}
+\newcommand{\orig}{\href{https://arxiv.org/pdf/2501.05830v2\#page=7}{Joshi 和 Rust 的第 3.7 问}}
+\newcommand{\repo}{\href{https://github.com/taudoustar/thue-morse-lean/tree/f972bdcfc7b490e9dc68bd9b7fabf917edfdbc7d}{分类定理的 Lean 证明}}
+\newcommand{\xx}{\mathbin{\oplus}}
+\newcommand{\ddt}{\partial}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\two}{2^{\mathbb Z_{\ge0}}}
+\newcommand{\rr}{\mathcal R}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\bit}[1]{\text{\ttfamily #1}}
+\newcommand{\vp}{\nu_2}
+\newcommand{\cnt}{\mathcal C}
+\newcommand{\res}{\operatorname{rem}}
+\newcommand{\bol}{\boldsymbol}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\LL}{\mathcal L}
+\linespread{1.27}
+\newcommand{\hit}{\mathcal S}
+\newcommand{\pairset}{\mathcal K}
+\newcommand{\fl}{\mathcal H}
+\newcommand{\mult}{\mathcal P}
+\begin{document}
+\titleline{最长同色等差数列从哪里开始？}
+用 $t(x)$ 表示非负整数 $x$ 的二进制数位和模 $2$，起点从 $0$ 编号。给定正整数公差 $d$，以 $A(d)$ 表示能做到的最长同色等差数列的项数，写
+\[
+ \hit_d=\{x\ge0:\ t(x+id)=t(x)\ \text{对所有 }0\le i<A(d)\}.
+\]
+记 $i(d)=\min\hit_d$，$\mu(d)$ 为 $\hit_d$ 的自然密度，$g(d)$ 为按大小排列后相邻两个起点之差的最大值。不同起点的等差数列允许相交。
+
+\sub{定理一 \quad 三个同时取到的界}
+对每个 $d\ge1$，以上量都存在，并且
+\[
+\boxed{\begin{aligned}
+ i(d)&\le 3d^2+5d+3,\\
+ \mu(d)&\ge 1/\bigl(3(d+1)^2\bigr),\\
+ g(d)&\le 7(d+1)^2 .
+\end{aligned}}
+\]
+每个等号分别都等价于 $d=4^j-1$，其中 $j$ 是正整数。例如 $d=15$，最长有 $20$ 项，最早起点是 $753$，起点密度为 $1/768$，最大间距为 $1792$。
+
+\sub{定理二 \quad 去掉两类特殊公差后，长度上界逐次降低}
+记 $\mult_m=\{m(2^k+s): k\ge2,\ s=\pm1\}$。以下 $d$ 为奇数。
+\begin{itemize}
+ \item $d>105$ 且 $d\notin\mult_1$ 时，$A(d)\le d/9+5$。等号恰在 $d=3(2^k+(-1)^{k+1})$ 时成立。
+ \item $d>417$ 且 $d\notin\mult_1\cup\mult_3$ 时，$A(d)\le d/25+5$。等号恰在 $d=5(2^k-1)$ 且 $4\mid k$ 时成立。
+\end{itemize}
+两处门槛都是最小的，因为 $A(105)=42$ 而 $A(417)=28$。第 13 页给出两列精确最小公差，第 14 页给出最小公差与长度之比的全部有限聚点。
+
+\thinrule
+\captiontext{第 9 至 12 页的有限检验附有源代码。第 3 页的表 (1) 及其中各类公差的最早起点另有 Lean 证明。本文尚未经同行评审，完整定理尚未形式化。已有工作见末页。}
+
+\newpage
+\titleline{只看三个连续的高位块}
+对相邻颜色差写
+\[
+       D_1(y)=t(y)\xx t(y+1)=1\xx(\vp(y+1)\bmod 2).
+\]
+这里 $\xx$ 表示异或，$\vp$ 是二进制阶。由 $D_1(2u)=1$、$D_1(2u+1)=1\xx D_1(u)$，可知 $D_1=1$ 的密度为 $2/3$。也可将 $\vp(y+1)$ 为偶数的密度 $1/2+1/8+\cdots$ 直接求和。截去高阶时忽略的数都满足同一个二幂整除条件，故尾项可控。
+
+\sub{相邻两位恰有三种可能}
+令 $E(h)=(D_1(h),D_1(h+1))$。由于两个相邻整数中有一个是偶数，$00$ 不出现，$01,10,11$ 的密度各是 $1/3$。它们在 $h=1,0,2$ 首次出现。$h\equiv1,0\bmod4$ 分别保证 $01,10$。若 $h\equiv2,3\bmod8$ 则必为 $11$。
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{peak-high.pdf}
+\end{center}
+\captiontext{红色格表示 $E(h)=11$。下方标出对应的 $K=h+1$。从 $K=4$ 到 $11$ 之间没有其他可用的 $K$，以后也不会出现更大的空档。}
+
+\sub{任意长度的有限判定}
+给定 $l\ge2$，置 $J=(l-1)d$，取最大的不超过 $J$ 的二幂 $P$。令 $x=hP+r$，$0\le r<P$。因为 $r+J<3P$，每个 $x+id$ 所在的高位块编号都是 $h,h+1,h+2$ 之一。由
+$t(uP+v)=t(u)\xx t(v)$（$0\le v<P$），同色与否只取决于 $r$ 和 $E(h)$。
+
+若长度可达，令 $b$ 为可用的 $(r,E)$ 对数。达到至少 $l$ 项的起点密度恰为 $b/(3P)$，最早起点小于 $3P$，相邻起点之差至多 $7P$。最后一项只需固定一个可用对，它的起点间距至多 $7P$，且首项小于 $3P$。加入其他起点只会分割这些间隔，或在开头补入新点。
+
+\newpage
+\titleline{二幂两侧的全部最长段}
+令 $Q=2^k$，$k\ge2$。用两个简单的整数集合给出全部起点
+\[
+  \pairset=\{K\ge1:E(K-1)=11\},\qquad
+  \fl=\{H\ge0:D_1(H)=1\}.
+\]
+\[
+\begin{array}{c|c|l}
+  d & A(d)&\hit_d\\ \hline
+ Q+1 & Q+2 & \{KQ^2-Q-1:K\in\pairset\}\\
+ Q-1,\ k\text{ 偶}& Q+4&\{KQ^2-Q+1:K\in\pairset\}\\
+ Q-1,\ k\text{ 奇}& Q &\{H Q^2/2+Q-1:H\in\fl\}
+\end{array}\tag{1}
+\]
+第 5 至 9 页从一般的 $m(Q\pm1)$ 出发证明此表。
+
+\sub{读出三个统计量}
+$K\in\pairset$ 等价于 $K$ 或 $K+1$ 是 $4^a(2b+1)$，其中 $a\ge1,b\ge0$。因此 $\pairset$ 从 $3,4,11,12,15,16,\ldots$ 开始，密度是 $1/3$，最大间距为 $7$。$\fl$ 包含所有非负偶数但没有 $1$，故最大间距是 $2$。
+\[
+\begin{array}{c|c|c|c}
+d&i(d)&\mu(d)&g(d)\\ \hline
+ Q+1&3Q^2-Q-1 &1/(3Q^2)&7Q^2\\
+ Q-1,\ k\text{ 偶}&3Q^2-Q+1 &1/(3Q^2)&7Q^2\\
+ Q-1,\ k\text{ 奇}&Q-1 &4/(3Q^2)&Q^2
+\end{array}\tag{2}
+\]
+
+\sub{两个给出同一长度的公差}
+两者的最长长度均为 $8$ 项。公差 $3$ 的前四个起点依次为 $45,61,173,189$。公差 $7$ 的前四个起点是 $7,71,103,135$。两组密度同为 $1/48$，最大间距分别为 $112$ 与 $64$。从第一次出现的时间到相邻两次的间隔，差异都很明显。
+
+\sub{端点 $k=1$}
+表中 $Q+1$ 一行不能延伸到 $k=1$。此时公差 $3$ 已出现在 $Q=4$ 的第二行。公差 $1$ 的最长长度是 $2$，起点条件为 $D_1(x)=0$，故 $i(1)=1$，$\mu(1)=1/3$，$g(1)=4$。
+
+\newpage
+\titleline{由长度界推出起点界}
+先说明 $A(d)$ 有限。对奇数 $d$ 取二幂 $R>d$。若有超过 $4R$ 项同色，前 $4R$ 个输入遍历模 $4R$ 所有余数。在 $R-1$ 与 $2R-1$ 这两类输入上，加 $d$ 的颜色变化相反，因为低位变化相同，高位的颜色差分别是 $D_1(0)$ 与 $D_1(1)$。这就矛盾。又任意 $d$ 都能产生两项同色。对奇数 $d$ 可从这两类输入中选出一类，对偶数用下文的降阶即可。
+
+\sub{先看奇数 $d$}
+对 $d\in\mult_1$，将第 3 页的 (2) 逐行代入即可，三处取等均仅在第二行。公差 $1$ 已单列。其余奇数 $d$ 满足 $A(d)\le d$。当 $d>105$ 时由定理二成立，$d\le105$ 时用第 2 页的有限检查，见第 12 页。
+
+令 $l=A(d)$，$J=(l-1)d$，则 $P\le J<d^2$。由第 2 页
+\[
+  i(d)<3d^2,\qquad \mu(d)>1/(3d^2),\qquad g(d)<7d^2.
+\]
+这些都严格优于定理一的界。
+
+\sub{偶数公差保留全部结构}
+因为 $t(2x+r)=t(x)\xx r$ 对 $r=0,1$ 成立，故
+\[
+ A(2d)=A(d),\qquad \hit_{2d}=\{2x,2x+1:x\in\hit_d\}.
+\]
+从而 $i(2d)=2i(d)$，$\mu(2d)=\mu(d)$，$g(2d)=2g(d)-1$。定理一的三个不等式从 $d$ 传至 $2d$ 时都是严格的。例如
+\[
+ 7(2d+1)^2-\bigl(14(d+1)^2-1\bigr)=14d^2-6>0 .
+\]
+这完成了从定理二和 (1) 到定理一的推导。\done
+
+\sub{三个最优常数}
+让 $d=4^j-1$ 趋向无穷，即得
+\[
+ \limsup_{d\to\infty}\frac{i(d)}{d^2}=3,\qquad
+ \liminf_{d\to\infty}d^2\mu(d)=\frac13,\qquad
+ \limsup_{d\to\infty}\frac{g(d)}{d^2}=7.
+\]
+
+\newpage
+\titleline{长段一定包含一个对齐的块}
+以下四页取奇数 $m\ge1$、$Q=2^k\ge80m^2$、$s=\pm1$，令
+\[
+  d=m(Q+s),\quad \delta=(1-s)/2,\qquad Q=pm+h,\quad 0\le h<m.
+\]
+用一个整数 $B$ 和 $0\le j<Q$ 表示任一输入
+\[
+ X_B(j)=BQ+\delta(Q-1)+(Q+s)j.\tag{3}
+\]
+此时高位块是 $B+j$，低位块是 $j$ 或 $Q-1-j$。$B$ 可负，但 $B+j\ge0$。颜色是 $t(B+j)\xx t(j)\xx(\delta k\bmod2)$。
+
+沿公差前进一步即 $j\mapsto j+m$。若越过 $Q$，就从 $j$ 中减去 $Q$，同时 $B\mapsto B+Q+s$。称 $B$ 不变的一段为一个块。完整块的第一项 $j=r$ 满足 $0\le r<m$，长度为
+\[
+                  c=1+\lfloor(Q-1-r)/m\rfloor=p+[r<h].
+\]
+在 $B=0$ 的块内颜色恒定，所以 $A(d)\ge\lceil Q/m\rceil$。
+
+\sub{对齐引理}
+若两条公差为奇数 $m$ 的颜色串相同或整体相反，且长度超过 $4T$，其中 $T>m$ 是二幂，则起点模 $T$ 相等。
+
+比较相邻两项的颜色差。下标遍历模 $4T$ 的所有余数。在模 $T$ 的某一类下标上，若一边加 $m$ 越过边界而另一边不越过，前者输入可依次取 $T-a,2T-a\bmod4T$，其中 $1\le a\le m$。前者的颜色差相反，后者相同，矛盾。故两侧发生进位的下标集合相等。这表示非空真区间 $[T-m,T)$ 在两起点之差的平移下不变，比较其唯一左端点即可。\done
+
+\sub{应用于最长段}
+取严格大于 $4m$ 的最小二幂 $T$。有 $4T\le32m<\lfloor p/2\rfloor$。最长段必在一个块中占至少 $\lfloor p/2\rfloor$ 项，否则只能分居两个不完整块，总长小于 $p$。在这个中央块上，用引理比较 $B+j$ 与 $j$，知 $T\mid B$。相邻块不满足整除条件，故都不可能完整穿过，最长段只可能向两边各伸入一个块。
+
+\newpage
+\titleline{每一端至多接上三项}
+向左右延伸 (3)，暂时不把 $j$ 化回区间。依次令 $j=-a$ 或 $j=Q-1+a$，两边的 $a$ 分别从
+\[
+           a_L=m-r,\qquad a_R=r+cm-Q+1
+\]
+开始，每次增加 $m$。只需看头四项，故 $1\le a\le4m<T$。令 $T=2^\tau$，$b=B/T$，$b'=(B+Q)/T$。
+
+\sub{端部判据}
+若有左延伸，中央同色段必须达到 $j=r$，其颜色为 $t(b)\xx(\delta k\bmod2)$。右延伸同理，最右的块内颜色为 $t(b'-1)\xx((\tau+k+\delta k)\bmod2)$。只在实际输入非负时使用这些式子。
+
+对 $a>\delta$，块外两侧的高低位如下。
+\[
+\begin{array}{c|cc|cc}
+ &\multicolumn{2}{c|}{s=1}&\multicolumn{2}{c}{s=-1}\\
+ &\text{高位}&\text{低位}&\text{高位}&\text{低位}\\ \hline
+ \text{左}&B-a-1&Q-a&B-a+1&a-1\\
+ \text{右}&B+Q+a&a-1&B+Q+a-2&Q-a
+\end{array}
+\]
+用 $t(2^j-1-v)=t(v)\xx(j\bmod2)$ 拆开，再用 $D_1$ 的定义，得到与中央同色的充要条件
+\[
+ \vp(a-\delta)\bmod2=
+ \begin{cases}
+  \lambda=D_1(b-1)\xx((\tau+k+1)\bmod2)&\text{左},\\
+  \rho=D_1(b'-1)\xx((\tau+k+1)\bmod2)&\text{右}.
+ \end{cases}\tag{4}
+\]
+若 $a=\delta=1$，直接代入 (3)，两边各自的条件都是 $k$ 偶。
+
+\sub{停止规则}
+在同一边，从首项起逐个检验，遇到首个不合条件的位置就停止。四个步长为 $m$ 的正数中必有一个奇数和一个模 $4$ 余 $2$ 的数，二者在 (4) 中的要求相反。若 $a-\delta$ 从零开始，接下来的 $m,2m$ 已有冲突。因此每端至多接三项。记固定标志 $\eta\in\{0,1\}$ 时通过的项数为 $e(a,\eta)$，这里 $a$ 是首项的距离。
+
+\newpage
+\titleline{只需检验 $4m$ 个选择}
+对 $0\le r<m$ 及两个二元标志 $\lambda,\rho$，计算
+\[
+ \ell=e(m-r,\lambda),\quad u=e(r+cm-Q+1,\rho),\quad n=c+\ell+u .
+\]
+记所有 $4m$ 种选择中最大的 $n$ 为 $n_*$，收集达到它的五元组
+\[
+               \mathcal T=\{(r,\ell,u,\lambda,\rho):n=n_*\}.
+\]
+第 6 页已证明 $A(d)\le n_*$。若最长段只占了中央块的一部分或某一端没有延伸，仍可用整个中央块和允许的延伸数作上界。没有实际限制的标志可任取。
+
+\sub{达到每一种选择}
+在 (3) 中取 $B=H Q/2$。若 $D_1(H)=1$，则对整个中央块都有
+\[
+                     t(B+j)\xx t(j)=t(H),
+\]
+因为 $j$ 分别在左右半块时，高位编号为 $H,H+1$，低位的组合恰好抵消。用 $T=Q/2$ 重做 (4)，得到 $\lambda=D_1(H-1)$ 和 $\rho=D_1(H+1)$。每对标志都有正整数解
+\[
+\begin{array}{c|cccc}
+ (\lambda,\rho)&(0,0)&(0,1)&(1,0)&(1,1)\\ \hline
+ H&6&2&4&3 .
+\end{array}
+\]
+上表所取的 $H$ 足以保证输入非负。因此
+\[
+         \boxed{ A(m(Q+s))=n_*,\qquad Q/m\le n_*\le Q/m+7 .}\tag{5}
+\]
+
+\sub{一个周期性推论}
+对固定 $m,s$，$A(m(Q+s))-\lfloor Q/m\rfloor$ 和 $\mathcal T$ 只由 $Q\bmod m$ 与 $k\bmod2$ 决定。事实上，$c-p=[r<h]$，$r+cm-Q+1=r+[r<h]m-h+1$，端部判据也只涉及这些量和 $k$ 的奇偶。因此由 $2$ 模 $m$ 的阶和 $2$ 的最小公倍数给出一个周期。$m=1$ 时直接用周期 $2$。
+
+\newpage
+\titleline{为什么这样已经找全了起点？}
+若原段长度达到 $n_*$，那么第 7 页取上界时每一步都必须取等。特别地，它必须覆盖中央块的全部 $c$ 个采样位置。由 $T\mid B$、$r<m<T$ 和 $B+r\ge0$ 得 $B\ge0$。
+
+\sub{从低位整除到半块整除}
+假如 $B\ne0$，取 $S=2^{\vp(B)}\ge T$。反设 $S<Q/2$。则 $w=B/S$ 为奇数。因 $m<S$，中央块的采样击中每个长度为 $S$ 的小块。于是
+\[
+                t(w+z)\xx t(z)\quad(0\le z<Q/S)
+\]
+必须为常数。但 $Q/S\ge4$，在 $z=1,2$ 上右边的 $t(z)$ 相等，而 $w+1$ 是偶数，故 $t(w+1)\ne t(w+2)$。矛盾。这也证明 $B=H Q/2$，其中 $H\ge0$。两个半块都被击中，故 $D_1(H)=1$。
+
+\sub{起点公式与密度}
+对每个 $(r,\ell,u,\lambda,\rho)\in\mathcal T$，取满足
+\[
+ H\ge0,\quad D_1(H)=1,\quad D_1(H+1)=\rho,\quad
+ D_1(H-1)=\lambda\ \text{（仅当 $H>0$）}
+\]
+的整数。所有非负的
+\[
+              x=H Q^2/2+\delta(Q-1)+(r-\ell m)(Q+s)\tag{6}
+\]
+恰好构成 $\hit_d$。$H=0$ 时左边只有特殊项 $a=\delta=1$ 可能非负，它与左标志无关。充分性由 (3)、(4) 直接给出。
+
+$H$ 为奇数时，两标志必为 $11$，满足 $D_1(H)=1$ 的这些 $H$ 在全体自然数中占 $1/6$。$H=2b>0$ 时两标志为 $E(b-1)$ 的逐位取反，其余三对也各占 $1/6$。每个正 $H$ 对应的标志唯一，每条最长段的中央块也唯一。固定中央块后，$r$ 和左右长度由采样位置决定。因此除 $H=0$ 外没有重复，得到
+\[
+                        \boxed{\mu(d)=|\mathcal T|/(3Q^2).}\tag{7}
+\]
+
+\newpage
+\titleline{乘数为一、三、五时的长度}
+下表列出 $mA(m(Q+s))-Q-s$。括号里是 $|\mathcal T|$，可同时读出密度。每行只需按第 6 至 7 页对 $r,\lambda,\rho$ 分别代入。
+\begin{center}
+\begin{tabular}{@{}ccrr@{}}
+\toprule
+ $m$&$k$ 的条件&$s=+1$&$s=-1$\\ \midrule
+ 1&偶数&1\ (1)&5\ (1)\\
+ 1&奇数&1\ (1)&1\ (4)\\
+ 3&偶数&10\ (2)&15\ (2)\\
+ 3&奇数&15\ (1)&14\ (2)\\
+ 5&$0\bmod4$&13\ (3)&25\ (1)\\
+ 5&$1\bmod4$&17\ (2)&19\ (2)\\
+ 5&$2\bmod4$&15\ (2)&17\ (3)\\
+ 5&$3\bmod4$&21\ (1)&18\ (2)\\
+\bottomrule
+\end{tabular}
+\end{center}
+例如 $m=3$、$k$ 偶、$s=-1$ 时，$h=1$，取 $r=1,2$，分别接 $3+2$ 和 $2+3$ 项，标志都是 $00$。取 $r=0$ 则中央多一项，但端部较短。故 $A=(Q+14)/3=d/9+5$。
+
+\sub{推导第 3 页的全部起点}
+$m=1$ 时 $r=0$。若 $s=1$，两端各接一项，标志都为零。若 $s=-1$ 且 $k$ 偶，则各接两项，标志仍都为零。此时 $H=2K>0$，由第 8 页得 $K\in\pairset$。若 $s=-1$ 且 $k$ 奇，则两端都接不上，允许所有 $H\in\fl$。代入 (6) 得 (1)。
+
+\sub{补上 $2\le k\le6$}
+此时设 $W=Q^2$，令 $n$ 为 (1) 宣称的长度。因 $nd<2W$，连同再延长一项的检验也只用三个高位块。对 $x=hW+r$ 枚举 $h=0,1,2$ 和 $0\le r<W$，检查 $t(x+id)$。长度 $n+1$ 没有解。长度 $n$ 在 (1) 前两行中只得 $h=2,r=W-Q-s$。末行中每个 $h$ 都有 $r=Q-1$，仅 $h=1$ 另有 $r=W/2+Q-1$。三类高位行为由第 2 页的 $E(h)$ 完全决定，这与 (1) 相符。枚举见 \texttt{check\_peaks.py} 的 \texttt{all\_special}。
+
+\sub{不依赖枚举的形式化证明}
+附件 \texttt{TmFollowup.lean} 直接研究连续 $Q$ 项。块内要求 $t(B+j)\xx t(j)$ 恒定，对偶数项和奇数项递归归约，得到高位 $B$ 满足的对齐条件。再分别检查左右块能接几项。这样从 $k=2$ 起就能统一处理。三个定理位于 \texttt{TM.Starts}，名为 \texttt{plus\_all}、\texttt{minus\_even\_all} 和 \texttt{minus\_odd\_all}。
+
+\newpage
+\titleline{怎样筛掉所有其他公差}
+为了证明定理二，令 $P=2^k$，取 $30P\le d<60P$ 的奇数。若 $A(d)\ge P+14$，则同色段的前 $P$ 个位置都能开始一个同色的 $15$ 项段。因为 $d$ 为奇数，这些起点恰好覆盖模 $P$ 的每一个余数。我们用这个必要条件筛选，并不要求反过来也成立。
+
+\sub{对低位全称量化}
+令 $c=(c_0,\ldots,c_{14})$ 从全零开始，加入对每个 $b,e\in\{0,1\}$ 的后继
+\[
+          c^{b,e}_j=\lfloor(c_j+bj+e)/2\rfloor,\qquad 0\le j\le14 .
+\]
+因为 $0\le c_j\le j$，表一定有限。对 $p$ 和 $l$，定义一个状态，给每个 $c$ 分配集合
+\[
+ S(p,l)_c=\bigcap_{r=0}^{2^l-1}
+ \left\{\big(t(x+jp+c_j)\xx t(x)\big)_{j=1}^{14}:
+                   x\ge0,\ x\equiv r\bmod 2^l\right\}.
+\]
+当 $p=d,l=k$ 时，零向量必须出现在 $c=0$ 的集合中。
+
+\sub{读入一位的规则}
+若 $S=S(p,l)$，记 $\tau_b S=S(2p+b,l+1)$。令 $x=2y+e$，低位颜色差是 $w_b(c)_j=(c_j+bj)\bmod2$，不依赖 $e$。于是
+\[
+       (\tau_b S)_c
+       =\{v\xx w_b(c):v\in S_{c^{b,0}}\cap S_{c^{b,1}}\}.\tag{8}
+\]
+这里用交集，因为两种最低位都必须可取，允许各自使用不同的高位。
+
+初始 $p=30,\ldots,59$ 且 $l=0$ 时，直接按定义求所有可能的串。令 $U$ 为大于 $14(p+1)$ 的二幂。只跨至多一条 $U$ 块边界，故枚举 $x<2U$ 足够。另一种算法从 $p=0$ 出发，读入 $p$ 的二进制位，用 (8) 的并集版本保持 $l=0$，这对应对所有低位作存在量化。
+
+\newpage
+\titleline{用一个有限等式覆盖任意位数}
+从 $30$ 个初态反复作 (8)，合并完全相同的状态。记 $F(S)$ 为 $\tau_1 S$ 的零偏移集合包含零向量，即此时以 $1$ 作末位可以接受。若从 $S$ 走零步或多步可以到达某个 $F$ 为真的状态，就保留 $S$。这些状态可从所有 $F$ 为真的点沿反边搜出。
+
+\sub{完整的计算规模}
+偏移向量共 $346$ 个，状态共 $712$ 个，保留 $211$ 个。从每个高位 $p$ 及对应初态出发，在前 $k-1$ 个自由位之后只保留仍有希望的路径，记当前前缀为 $y$、状态为 $S$。按最后一步 $d=2y+1$ 来检查 $F(S)$。
+\begin{center}
+\includegraphics[width=.96\linewidth]{peak-finite.pdf}
+\end{center}
+\captiontext{浅色柱的总高度为保留的前缀数，深色部分为末位取 $1$ 后接受的奇数个数。仅有计数稳定还不足以结束证明，下面检验的是状态与偏移共同组成的集合。}
+
+\sub{从 $k=9$ 起的归纳}
+写 $y=M(P/2)+z$，其中 $M$ 取离 $2y/P$ 最近的整数，平局向上取。记全部三元组 $(S,M,z)$ 的集合为 $V_k$。程序计算出 $|V_9|=120$，$\max|z|=15$，且精确验证
+\[
+ V_9=\{(\tau_b S,M,2z+b):(S,M,z)\in V_9,\ b=0,1,\ 
+                                \tau_b S\text{ 被保留}\}.
+\]
+因为 $|2z+b|\le31$，到下一位不必改变 $M$，故 $V_k=V_9$ 对所有 $k\ge9$ 成立。最后保留的 $F(S)$ 为真的三元组给出恰好 $30$ 个数
+\[
+       d=MP\pm\operatorname{oddpart}(M),\qquad M=30,32,\ldots,60.
+\]
+这里 $\operatorname{oddpart}(M)$ 表示最大奇因子。$M=30$ 只取正号，$M=60$ 只取负号，其余两个符号都取。该结论是对筛选条件的完整刻画。
+
+\newpage
+\titleline{两条长度界的最后检查}
+从 $k=6$ 起，没通过筛选的公差满足
+\[
+              A(d)\le P+13<30P/25+5\le d/25+5 .
+\]
+故只需处理通过筛选的公差。$k\ge9$ 时，令 $m=\operatorname{oddpart}(M)$，$Q=MP/m$。这就得到 $d=m(Q+s)$，其中 $Q\ge1024$，$m\le29$。对 $m=1,3,5$ 均有 $Q\ge80m^2$，故第 9 页的表直接给出定理二的上界与等号情形。
+
+\sub{乘数至少为七}
+令 $R$ 为严格大于 $m$ 的最小二幂，故 $R\le32$。若 $\lfloor Q/m\rfloor>4R$，只用第 5 页的对齐引理即可。占据超过 $4R$ 项的块满足 $R\mid B$，相邻块只能各占至多 $4R$ 项。由于每个完整块都超过 $4R$ 项，若没有这样的长块就至多占据两个不完整块。故
+\[
+        A(d)\le Q/m+1+8R<m(Q-1)/25+5 .
+\]
+最后一步左边斜率较小，只需对 $M$ 的有限列表代入 $Q=512M/m$。对 $\lfloor Q/m\rfloor\le4R$ 的剩余 $28$ 个带符号的参数，逐个检查无 $256$ 项同色段，且 $255<d/25+5$。
+
+\sub{剩余的有限范围}
+对 $3\le d<1920$ 的奇数和 $k=6,7,8$ 通过筛选的 $15,15,22$ 个奇数，按第 2 页的原则精确检查。已由 (1) 或第 9 页覆盖的相应情形可直接应用公式。若验证整数上界 $a$，只需排除 $a+1$ 项，等号可能时再核对 $a$ 项。还检查了 $3\le d\le105$ 且 $d\notin\mult_1$ 时 $A(d)\le d$。两处门槛反例的最早起点分别为 $12183$ 与 $7308$。定理二及定理一均得证。\done
+
+\thinrule
+\captiontext{\texttt{peak\_sieve.py} 用位集合与并集初始化，\texttt{audit\_peaks.cpp} 用排序向量和直接初始化。两者分别重建状态及固定集合。完整命令和日志见附件。第 9 页的公式与这些有限检查都不依赖最小公差的渐近估计。}
+
+\newpage
+\titleline{由等号求出两列精确的最小公差}
+记 $D(n)$ 为使 $A(d)=n$ 的最小奇公差，空集时取 $+\infty$。令 $Q=2^k$。定理二给出两列不需渐近条件的等式。
+\[
+\boxed{\begin{aligned}
+  D\big((Q+s)/3+5\big)&=3(Q+s)
+                 &&(k\ge6,\ s=(-1)^{k+1}),\\
+  D\big((Q-1)/5+5\big)&=5(Q-1)
+                 &&(k\ge8,\ 4\mid k).
+\end{aligned}}
+\]
+
+第一列的目标 $n$ 严格介于 $Q/4+4$ 与 $Q/2$ 之间，因此不可能由 $\mult_1$ 产生。小于等于 $105$ 的其余奇公差中，除 $105$ 对应 $42$ 外，最长不超过 $16$。而本列前两项是 $26,48$，以后严格递增。其余可能的公差由定理二至少为 $9(n-5)$，取等的公差恰好命中。
+
+第二列的 $n$ 严格介于 $Q/8+4$ 与 $Q/4$ 之间，同样排除 $\mult_1$。因为 $n\ge56$，由上段的小值检查与第一条界，$d\le417$ 也已排除。若 $d=3(Q'+s')$，其中 $Q'$ 是二幂，则 $Q'\le Q/2$ 时
+\[
+                  A(d)\le d/9+5\le Q/6+16/3<n .
+\]
+若 $Q'\ge Q$，由第 5 页 $B=0$ 的构造，$A(d)\ge Q/3>n$。因此第二条界适用，得 $d\ge25(n-5)$，且取等的公差可用。\done
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{peak-sample.pdf}
+\end{center}
+\captiontext{图中只画 $101\le d\le750$ 的奇公差，已去掉 $\mult_1$。橙色与绿色分别表示 $\mult_3,\mult_5$，曲线是定理二的两条界。$105$ 与 $417$ 分别突出于对应直线之上。}
+
+\newpage
+\titleline{最小公差与长度之比的有限聚点}
+以下推论额外使用配套证明稿《Thue--Morse 数列的最小奇公差》第 14 至 16 页的逆向结论。此前两条定理与第 13 页的精确公式不需要这一步。
+
+\sub{定理三}
+当 $n\to\infty$ 时，$D(n)/n$ 的有限聚点恰好是
+\[
+                  \boxed{1,\ 9,\ 25,\ 49,\ 81,\ \ldots}
+\]
+即全部正奇数的平方。类似地，当奇数 $d\to\infty$ 时，$A(d)/d$ 的正聚点恰好是它们的倒数。
+
+\sub{证明}
+固定 $C>0$。若 $A(d)=n\to\infty$ 且奇数 $d\le Cn$，由配套稿的逆向结论，必有
+\[
+     d=m(Q+s),\qquad m\le n^{o(1)},\qquad Q/m\ge n^{1-o(1)} .
+\]
+这里 $m$ 为奇数，$Q$ 是二幂，$s=\pm1$。因此 $Q\ge80m^2$，由 (5) 得 $n=Q/m+O(1)$，故 $d/n=m^2(1+O(1/n))$。于是 $m$ 有界，沿子列可取为常数。这给出聚点的必要性。
+
+反过来，固定奇数 $m$，令 $Q=2^k$ 趋向无穷，取 $n=A(m(Q-1))$。显然 $D(n)\le m(Q-1)$。任意给出最小公差的参数 $m',Q',s'$ 必如上满足 $m'$ 有界，且 $|Q/m-Q'/m'|\le7$。若 $Q'\ge Q$，由奇偶性，两商相等则 $m=m'$ 且 $Q=Q'$，不等则相差至少 $Q/(mm')$。交换 $Q,Q'$ 同理。因此最终参数必定相同，负号已是两者中较小的公差。故充分大的 $k$ 均有 $D(n)=m(Q-1)$，得到所需聚点。\done
+
+\thinrule
+\captiontext{原题与最早起点猜想见 \href{https://arxiv.org/pdf/2501.05830v2\#page=7}{Joshi 与 Rust，第 3.7 问及猜想 3.8}。$m=1$ 时的长度见 \href{https://arxiv.org/abs/2101.02056}{Aedo 等人}。最早起点已有 \href{https://www.trureturing.org/research/joshi-rust-2025-thue-morse-first-longest-start/}{trureturing 的证明记录}。一般上界 $A(d)\le d+5$ 另见 \href{https://hexagonmath.org/pdf/2612.05229v1}{Yufeng Liu 的预印本}。本文给出全部起点公式、起点统计量、去掉指定公差后的长度界及其推论，不主张文献优先权。}
+\end{document}

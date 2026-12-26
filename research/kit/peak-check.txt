@@ -1,0 +1,18 @@
+PASS special families, all quotient classes, k=2..6
+PASS all templates and density in 16 additional examples
+L,F,G 15 30 60 offsets 346 states 712 time 1.24
+live states 211
+k 1 live 30 accepted 7 largest abs(t) 0
+k 2 live 36 accepted 7 largest abs(t) 1
+k 3 live 42 accepted 13 largest abs(t) 2
+k 4 live 48 accepted 9 largest abs(t) 4
+k 5 live 60 accepted 8 largest abs(t) 4
+k 6 live 82 accepted 15 largest abs(t) 8
+k 7 live 97 accepted 15 largest abs(t) 8
+k 8 live 112 accepted 22 largest abs(t) 11
+k 9 live 120 accepted 30 largest abs(t) 15
+k 10 live 120 accepted 30 largest abs(t) 15
+PASS finite range. First equality examples for 3,5: [189, 387, 765, 1539] [1275]
+PASS stable range. Direct tests on 28 small quotients
+PASS exact minima {26: 189, 48: 387, 90: 765, 56: 1275, 176: 1539}
+PASS finite part of both sharp inequalities

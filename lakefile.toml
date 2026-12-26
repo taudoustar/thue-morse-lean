@@ -1,5 +1,5 @@
 name = "thue_morse_lean"
-defaultTargets = ["ThueMorse"]
+defaultTargets = ["ThueMorse", "TmSpikes"]
 
 [leanOptions]
 warningAsError = true
@@ -20,3 +20,8 @@ roots = [
 
 [[lean_lib]]
 name = "ThueMorseFull"
+
+[[lean_lib]]
+name = "TmSpikes"
+srcDir = "research/kit"
+roots = ["TmFollowup", "TmSpikes"]

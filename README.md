@@ -1,6 +1,6 @@
 # Exact progression lengths in the Thue–Morse word
 
-[中文说明](README.zh-CN.md) · [Main theorem](modules/ThueMorse.lean#L104) · [Single-file proof](ThueMorseFull.lean)
+[中文说明](README.zh-CN.md) · [Main theorem](modules/ThueMorse.lean#L104) · [Single-file proof](ThueMorseFull.lean) · [Follow-up research](research/)
 
 This Lean 4 formalization answers all three parts of [Question 3.7 of Joshi and Rust](https://arxiv.org/pdf/2501.05830v2#page=7).
 
@@ -28,7 +28,13 @@ lean -j1 -DwarningAsError=true ThueMorseFull.lean
 
 The final axiom report for `TM.JoshiRust`, `TM.small_iff` and `TM.full_range` lists only `propext`, `Classical.choice` and `Quot.sound`.
 
-To compile the 29 source modules instead, run `lake build`. The toolchain is pinned in [lean-toolchain](lean-toolchain). Neither build needs Mathlib or Python.
+Run `lake build ThueMorse` for the 29 classification modules or `lake build` for both the classification and the follow-up proofs. The toolchain is pinned in [lean-toolchain](lean-toolchain). Neither build needs Mathlib or Python.
+
+## Minimum differences and starting positions
+
+The [follow-up work](research/) studies the least positive odd difference $D(n)$ with $A(d)=n$. Run `lake build TmSpikes` to check the new Lean proofs of [exact lengths and starting positions](research/kit/TmFollowup.lean) and [two families of differences around a spike](research/kit/TmSpikes.lean#L446).
+
+The [nine research notes in Chinese](research/tm-research.pdf) are accompanied by a [table of 3,069 minima](research/kit/minima.csv). The table relies on finite searches, and the asymptotic arguments in the notes await review. The Lean proofs establish the stated lengths for specific differences. They do not certify the minimization over all differences.
 
 ## Read the proof
 

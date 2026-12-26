@@ -1,0 +1,539 @@
+\input{base}
+\newcommand{\notetitle}{最小奇公差的尖峰频率}
+\fancyhead[L]{\color{sea}\ui\small 组合数论\quad\textbar\quad 研究札记}
+\fancyfoot[L]{\color{muted}\small\ui 证明稿\enspace · \enspace 2026 年 12 月 26 日}
+\hypersetup{pdftitle={Thue–Morse 最小奇公差的尖峰频率与间隔}}
+\newcommand{\orig}{\href{https://arxiv.org/pdf/2501.05830v2\#page=7}{Joshi 和 Rust 的第 3.7 问}}
+\newcommand{\repo}{\href{https://github.com/taudoustar/thue-morse-lean/tree/f972bdcfc7b490e9dc68bd9b7fabf917edfdbc7d}{分类定理的 Lean 证明}}
+\newcommand{\xx}{\mathbin{\oplus}}
+\newcommand{\ddt}{\partial}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\two}{2^{\mathbb Z_{\ge0}}}
+\newcommand{\rr}{\mathcal R}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\bit}[1]{\text{\ttfamily #1}}
+\newcommand{\vp}{\nu_2}
+\newcommand{\cnt}{\mathcal C}
+\newcommand{\res}{\operatorname{rem}}
+\newcommand{\bol}{\boldsymbol}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\LL}{\mathcal L}
+\linespread{1.27}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\old}{《最小奇公差通常有多大？》}
+\newcommand{\oo}{n^{o(1)}}
+\newcommand{\dy}{\operatorname{pow}_2}
+\newcommand{\cost}{\mathsf C}
+\newcommand{\sml}{L^{o(1)}}
+\newcommand{\ip}{\operatorname{dist}}
+\newcommand{\rad}{\mathfrak r}
+\newcommand{\eqv}{\ \Longleftrightarrow\ }
+\newcommand{\cl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\dt}{\mathcal D}
+\newcommand{\osc}{\mathcal F}
+\newcommand{\prf}{《每个长度都能用多大的公差实现？》}
+\newcommand{\paper}{《最小奇公差的公式与分布》}
+\newcommand{\up}{\mathsf{U}}
+\newcommand{\dn}{\mathsf{D}}
+\newcommand{\ev}{\mathsf{R}}
+\newcommand{\od}{\mathsf{L}}
+\newcommand{\same}{\mathsf{S}}
+\newcommand{\Qd}{\mathcal Q}
+\newcommand{\dens}{\operatorname{dens}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\pk}{《三个相邻长度，中间能高出多少？》}
+\newcommand{\de}{\mathop{\rm dens}}
+\newcommand{\ph}{\mathcal H}
+\newcommand{\mR}{\mathsf R}
+\newcommand{\cp}{\mathcal P}
+\newcommand{\qf}{\mathcal I}
+\begin{document}
+\titleline{一个最小公差能比两边大多少倍？}
+记 $t(x)$ 为非负整数 $x$ 的二进制数位和模二。令 $A(d)$ 是公差为 $d$ 时所有起点上的最长同色等差数列的项数。定义最小奇公差及其相对高度
+\[
+     D(n)=\min\{d>0:d\text{ 奇},\ A(d)=n\},\qquad
+     \ph(n)=\frac{D(n)}{\max(D(n-1),D(n+1))}\quad(n\ge5).
+\]
+例如在已经逐个核验的表中
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $D(n-1)$ & $D(n)$ & $D(n+1)$ & $\ph(n)$ 约为\\\midrule
+915&73737&4829738753&73719&65499.53\\
+1135&950301&3890215105&950243&4093.67\\
+1155&3735609&3823106273&3735495&1023.42\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{定理一 \quad 高峰的频率呈阶梯状}
+存在常数 $\xi>0$。对每个固定整数 $j\ge3$ 和固定实数 $4^j\le u<4^{j+1}$，有自然密度
+\[
+                \boxed{\qquad\de\{n:\ph(n)>u\}=2^{-j-2}.\qquad}
+\]
+在 $16<u<64$ 时，密度为 $1/16$。更低门槛的分界见第 14 页。
+\[
+  \begin{array}{c|cccc}
+  u&32&64&256&1024\\\hline
+  \de\{\ph>u\}&1/16&1/32&1/64&1/128 .
+  \end{array}
+\]
+这都是在全体下标中的比例。足够高的峰几乎都在奇数下标。门槛恰好为 $64$ 时，需要分辨接近 $64$ 的比值落在它的哪一边。
+
+\sub{门槛可以随区间上移}
+对 $K=2^j,\ 8\le K\le N^\xi$，还有一致的等价式
+\[
+               \#\{N\le n<2N:\ph(n)>K^2\}
+                              \sim\frac{N}{4K}.
+\]
+\thinrule
+\captiontext{研究证明稿，未经同行评审或 Lean 形式化。所用的主要前提是配套稿\paper{}的定理一。具体数值来自《最小奇公差的有限核验》。本文不主张文献优先权。}
+
+\newpage
+
+\titleline{再看峰的平均大小和两侧的小值}
+\sub{定理二 \quad 半次幂是分界}
+对固定实数 $\sigma>0$，将 $\ph(n)^\sigma$ 在 $N\le n<2N$ 中取平均。有
+\[
+ \boxed{
+   \frac1N\sum_{N\le n<2N}\ph(n)^\sigma
+     \begin{cases}
+      \asymp_\sigma 1,&0<\sigma<1/2,\\
+      \asymp\log N,&\sigma=1/2,\\
+      \gg_\sigma N^{c(\sigma)},&\sigma>1/2,
+     \end{cases}}
+\]
+其中 $c(\sigma)>0$。最后一种情形的上界是 $O_\sigma(N^{2\sigma-1})$，这里没有断言它是最优的。
+
+\sub{定理三 \quad 足够小的值几乎都成对出现}
+固定 $\epsilon>0$，取任意 $H\to\infty,\ H\le N^{1-\epsilon}$。设
+\[
+ X=N^3/H^2,\qquad Y=N/H=\sqrt{X/N},\qquad
+ R=2^{\lfloor\log_2\sqrt{XN}\rfloor},\qquad z=\sqrt{XN}/R .
+\]
+在 $[N,2N)$ 中标出 $D(n)\le X$ 的下标。令
+\[
+                 M=\max(R/N,X/(2R))=Y\max(1/z,z/2).
+\]
+则标出的下标有 $M+o(Y)$ 个。除 $o(Y)$ 处例外，标记分为以下两类，对与对之间的距离趋于无穷。
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+形状& 下标的奇偶性 & 对子数\\\midrule
+$\bullet\ \bullet$& 奇、偶 & $M/4+o(Y)$\\
+$\bullet\ \circ\ \bullet$& 偶、奇、偶 & $M/4+o(Y)$
+\end{tabular}
+\end{center}
+圆圈是未标记的中间下标。换句话说，$D(n-1),D(n+1)\le X<D(n)$ 的下标恰有 $M/4+o(Y)$ 个。标记中约四分之三为偶数。第 10 页给出相邻两对的间距。
+
+\newpage
+
+\titleline{需要用到的三个已推导结论}
+\sub{第一个 \quad 典型精确公式}
+设 $n\ge9$，$n$ 奇取 $\ell=1$，偶取 $\ell=3$。在二幂分母 $Q$ 上，考察区间
+\[
+                       \qf_n(Q)=\left(\frac{Q}{n-4},\frac{Q}{n-4-\ell}\right].
+\]
+以 $\Qd(n)$ 表示第一次含有整数的 $Q$。其中整数 $m$ 唯一且为奇数，因为偶数总能同时和分母约去一个二。取 $p=\lfloor Q/m\rfloor$，令 $s_0\in\{-1,1\}$ 使
+\[
+                         (p+3+(p\bmod 2))m+s_0\equiv2\bmod4 .
+\]
+若 $p=n-5$ 取 $s=s_0$，否则 $s=-s_0$。写 $\dt(n)=m(Q+s)$。由\paper{}定理一，存在 $\eta>0$ 使
+\[
+                D(n)=\dt(n)\quad\text{除 }O(N^{1-\eta})\text{ 个例外}
+                                      \quad (N\le n<2N).\tag{1}
+\]
+固定步数的平移保持此误差界。对任意 $n$ 都有
+\[
+                \dt(n)=\frac{\Qd(n)^2}{n}(1+O(1/n)).\tag{2}
+\]
+
+\sub{第二个 \quad 所有长度的上界}
+由\prf{}，对充分大的 $n$，有 $D(n)\le 256n^3+O(n^2)$。这将用于控制很少出现的极高峰，(1) 本身不足以控制平均值。
+
+\sub{第三个 \quad 短公差的端部判据}
+由主稿\old{}第 16 至 19 页，$Q$ 为二幂，$m$ 为正奇数，$p=\lfloor Q/m\rfloor\to\infty$ 且 $m=o(p)$ 时，两个 $A(m(Q\pm1))$ 都在 $[Q/m,Q/m+7]$ 内。如果 $h=Q-pm>32$，还有
+\[
+             A(m(Q+s_0))=p+5,\qquad A(m(Q-s_0))=p+6+(p\bmod2).
+                                                               \tag{3}
+\]
+这里 $s_0$ 由同一个模四条件指定。第 8 页将说明，计数时这两种符号几乎覆盖全部所需的短公差。
+
+\newpage
+
+\titleline{两边都低，必须是同一个分母}
+先用 $\dt$ 计算相对高度，写作 $\widehat{\ph}$。设 $K=2^j\ge4$，考察事件
+\[
+                 \Qd(n)>K\,Q,\qquad Q=\max(\Qd(n-1),\Qd(n+1)).\tag{4}
+\]
+若 $n$ 偶，$\qf_{n-1}$ 包含在 $\qf_n$ 中，不可能满足 (4)。下设 $n$ 奇，令 $a=n-5$。在共同分母 $Q$ 上有
+\[
+ \begin{array}{c|c}
+ n-1 &(Q/a,\ Q/(a-3)]\\
+ n   &(Q/(a+1),\ Q/a]\\
+ n+1 &(Q/(a+2),\ Q/(a-1)] .
+ \end{array}
+\]
+外侧两个区间各有整数，允许将原来的分子分母同步加倍。中间区间放大 $K$ 倍仍没有整数。尤其
+\[
+                       w=Q/[a(a+1)]<1/K .
+\]
+
+\sub{两个外侧整数必相同，至多有有界个下标例外}
+若有整数在交集 $(Q/a,Q/(a-1)]$ 内，则两边只有这一个整数，因为各区间宽度小于一。因此两边分母相同且分子为奇数，否则两边均能提前命中。
+
+反之，若两个整数不同，记右边的为 $m'$。必有 $m'\le Q/(a+1)$，并且 $Q/(a+1)-m'<w<1/K$。由中间区间没有 $1/K$ 网格点，得 $Q/a-m'<1/K$。左边整数至少是 $m'+1$，于是
+\[
+               1\le Q/(a-3)-m'<1/K+3w(1+4/(a-3)).
+\]
+$K\ge8$ 时不可能。$K=4$ 时，只可能 $w=1/4+O(1/N)$。在 $[N,2N)$ 内这样的 $Q$ 只有有界个，对每个 $Q$ 也只有有界个 $n$。下文略去这 $O(1)$ 个例外。
+
+\sub{从哪一侧接近门槛？}
+若 $\Qd(n)=KQ$ 且 $K\ge8$，可对 $K/2$ 应用上述结论。两侧分子都是 $m>Q/a$，中间分子 $m'\le KQ/a$，故 $m'\le Km-1$。于是 $\widehat{\ph}(n)\le (Km-1)(KQ+1)/(m(Q-1))< K^2$，最后一步由 $Q/m\asymp N$ 且 $K=o(N)$ 得到。
+
+\newpage
+
+\titleline{把所有候选统一到最大的二幂}
+由 (2)，当 $K\ge8,\ K=o(N)$ 时，$\widehat{\ph}>K^2$ 与 (4) 等价，至多差 $O(1)$ 个下标。固定 $K\ge4$ 和 $K^2<u<4K^2$，$\widehat{\ph}>u$ 也与 (4) 等价。余下只需数 (4)。
+
+\sub{只查一个整数}
+设
+\[
+                   P=2^{\lfloor\log_2(a(a+1)/K)\rfloor}.
+\]
+由上页 $Q\le P$。将两侧共同分数提升到 $P$，得到整数 $m$，这次允许为偶数。它必须满足
+\[
+                      P/a<m\le P/(a-1) .\tag{5}
+\]
+反之，若 (5) 有整数，则它唯一。两个外侧区间在 $P$ 处宽度均小于一，所以它们的最小分母都是从 $P$ 与 $m$ 同时约去二因子得到的 $Q$。令 $L=P/Q$，它正好为 $m$ 所含的最大二幂因子。
+
+中间区间在 $P$ 的尺度位于 $m$ 下方。它在 $KQ$ 上没有整数等价于区间内没有 $L/K$ 网格点。下端到 $m$ 的距离不超过
+\[
+                 \frac{P}{a-1}-\frac{P}{a+1}
+                             \le\frac{2}{K}(1+O(1/a)).
+\]
+若 $m$ 为偶数，$L\ge2$，只需排除这个上界略超 $2/K$ 的边缘情形。它要求 $P/[a(a+1)]=1/K+O(1/(KN))$，只影响 $O(1)$ 个 $n$。若 $m$ 为奇数，区间上端到 $m$ 的距离至多为 $(1+O(1/a))/K$。同样除去上述边缘后，(4) 的判据就是
+\[
+                       m-\frac{P}{a+1}\le\frac1K .\tag{6}
+\]
+这里实际不可能等号成立，因为 $a+1$ 奇而 $K$ 偶。
+
+\sub{转成奇偶和一个小数部分}
+令 $p=\lfloor P/m\rfloor,\ f=P/m-p$。(5) 等价于 $a=p+1$。因此 $p$ 必为奇数，$n=p+6$。若 $m$ 奇，(6) 的条件为 $f\ge 2-(p+2)/(Km)$。若 $m$ 偶则没有这个附加条件。
+
+\newpage
+
+\titleline{一条倒数序列的均匀分布}
+\sub{引理 \quad 允许尺度随 $N$ 改变}
+设 $N^\delta\le Z\le N$，$\delta>0$ 固定，$P\asymp N Z$。在任意 $m\asymp Z$ 的子区间内，限 $m$ 为指定奇偶性。则 $P/m$ 对二取余在 $[0,2)$ 上均匀分布。准确地说，对任意子区间 $J\subset[0,2)$，命中数等于所取的 $m$ 的个数乘 $|J|/2$，再加一致的 $o(Z)$。
+
+\sub{差分到每步转动很慢为止}
+对每个固定非零整数 $h$，写 $m=2k+b,\ b=0,1$。考虑相位 $g(k)=hP/(2m)$，指数函数记作 $e(x)=\exp(2\pi i x)$。取固定整数 $r>1/\delta+1$，置 $B=\lfloor ZN^{-1/r}\rfloor$。则 $B\to\infty$ 且 $B=o(Z)$。
+
+对 $g$ 连作 $r-1$ 次普通向前差分，移量 $d_i$ 都在 $[\lambda B,B]$，其中 $0<\lambda<1$ 固定。所得相位的一阶导数是将 $g^{(r)}$ 在各 $[0,d_i]$ 上迭代积分的结果，故单调、同号，绝对值同阶于
+\[
+                        \frac{N B^{r-1}}{Z^r}\asymp\frac1B ,
+\]
+常数允许依赖 $\lambda,h,r$。相邻相位增量也如此。相位记作 $G$，将 $e(G(k))$ 写成相邻两项的差乘 $(e(G(k+1)-G(k))-1)^{-1}$。后一因子的上界与总变差均为 $O(B)$，分部求和得任一区间的和为 $O(B)=o(Z)$。
+
+\sub{逐层撤销差分}
+将长度 $O(Z)$ 的单位模数列 $z_k$ 在区间外补零，对 $B$ 个平移平均后用柯西不等式展开，得到
+\[
+ \left|Z^{-1}\sum z_k\right|^2\ll B^{-1}
+               +B^{-1}\sum_{d=1}^{B}\left|Z^{-1}\sum z_{k+d}\overline{z_k}\right|.
+\]
+逐层使用此式，移量小于 $\lambda B$ 的部分每次至多贡献 $O(\lambda)$。先令 $N$ 趋于无穷，再令 $\lambda\downarrow0$，原指数和为 $o(Z)$。由\paper{}第 29 页末的连续逼近即得引理。\done
+
+\newpage
+
+\titleline{为什么门槛频率没有二幂波动？}
+在 $4\le K\le N^{1-\delta}$ 中取任一二幂，$Z=N/K$。在 $[N,2N)$ 上，第 5 页的 $P$ 只有有界种取值，且 $P\asymp NZ$。固定其中一段。对应的 $m$ 遍历 $P/(n-6)$ 反向扫过的区间，端点至多差 $O(1)$ 个。因 $P/m^2\asymp K$ 且 (5) 的区间宽度小于一，相同的 $n$ 不会重复入选。
+
+\sub{两种奇偶性相加}
+写 $U=P/(Km^2)$。由 $a=p+1$ 和 $P$ 的选择，$1\le U\le 2$，允许 $O(1/N)$ 的边界误差。第 5 页给出
+\begin{itemize}
+ \item $m$ 偶时，只要 $p$ 奇，计入比例为 $1/2$。
+ \item $m$ 奇时，还需 $f\ge 2-U+O(1/N)$，计入比例为 $(U-1)/2$。
+\end{itemize}
+用上页引理时，先把 $U$ 的范围分成任意固定个等长小段，在各段用两端值夹住比例。最后让分段数趋于无穷。两种奇偶性各占一半，所以总数为
+\[
+          \frac14\int \frac{P}{K m^2}\,dm+o(N/K)
+                   =\frac{\text{原下标区间长度}}{4K}+o(N/K).
+\]
+这里用 $P/m$ 作变量，其与 $n$ 相差有界。若取 $[N,2N)$ 内任意子区间，误差仍一致成立。因而 (4) 在整个区间出现 $N/(4K)+o(N/K)$ 次。二幂 $P$ 的相位恰好消去。
+
+\sub{从公式回到真正的峰}
+由 (1)，三项中的任意一项失效合计影响 $O(N^{1-\eta})$ 个下标。取 $0<\xi<\min(\eta,1/2)$，当 $K\le N^\xi$ 时该误差是 $o(N/K)$。第 4 至 5 页的门槛判别给出定理一。固定门槛的自然密度可将 $[1,X]$ 从右向左反复对半分，先取有限段再控制剩下的比例。\done
+
+\newpage
+
+\titleline{一个在全部公差上限内都有效的估计}
+记 $B(X,N)$ 为 $d\le X,\ A(d)\ge N$ 的正奇公差数。对固定 $C>0$，$X\le C N^3$，有
+\[
+                   B(X,N)\ll_C\sqrt{X/N}.\tag{7}
+\]
+而且若 $\sqrt{X/N}\to\infty$，除 $o(\sqrt{X/N})$ 个公差外，它们都形如 $m(Q\pm1)$，且 $Q/m\ge N-7$。这里的后一结论只给出表示，要确定准确长度还需第 3 页的条件。
+
+\sub{两种误差取其小者}
+取 $\eta_1\in(0,1/2)$ 足够小。由\paper{}定理三，在 $d\le CN^3$ 内至多有 $O_C(N^{1-\eta_1})$ 个公差不具上述表示。若 $X\ge N^{3-\eta_1}$，这一误差已是 $o(\sqrt{X/N})$。
+
+若 $X<N^{3-\eta_1}$，用主稿\old{}第 15 页 (11) 和第 21 页。除去至多 $O(XN^{-2+o(1)})$ 个公差，其余满足 $d=m(Q\pm1)$，其中
+\[
+            m\le N^{o(1)}\sqrt{X/N},\qquad Q/m\ge N^{1-o(1)} .
+\]
+所以 $m=o(Q/m)$，用端部判据知 $Q/m\ge N-7$。而此时 $XN^{-2+o(1)}=o(\sqrt{X/N})$。这也适用于 $X$ 很小的情况，误差上界小于一就没有例外。
+
+\sub{求和不用附加对数}
+对每个 $Q\ge2$，$m$ 至多为 $\min(Q/(N-7),2X/Q)$。不论上界是否小于一，正奇数的个数都不超过上界本身。在 $Q\sim\sqrt{XN}$ 两侧分别求几何级数，两种符号合计为 $O(\sqrt{X/N})$，即得 (7)。\done
+
+\thinrule
+\captiontext{这里只需 $N$ 充分大。若 $X<1$，自然没有可数的正奇公差。后文还用到每个公差只给出一个最长长度，因而 (7) 同时是小最小公差所对应的长度数的上界。}
+
+\newpage
+
+\titleline{为什么取平均时恰在平方根处改变？}
+\sub{定理二的证明}
+设 $u\ge1$。若 $N\le n<2N$ 且 $\ph(n)>u$，则由逐点三次上界，
+\[
+                          D(n+1)\le C_0 N^3/u .
+\]
+不同目标的最小公差彼此不同。套用 (7) 得
+\[
+               N^{-1}\#\{N\le n<2N:\ph(n)>u\}\ll u^{-1/2}.
+\]
+由 (7) 还知 $D(n+1)\gg N$，所以 $\ph(n)\ll N^2$。按 $[4^j,4^{j+1})$ 分段，将上面的上界乘 $4^{(j+1)\sigma}$ 后加总，得到定理二的三个上界。若相对高度恰等于端点，可把估计中 $u$ 取为端点的一半。
+
+\sub{还要证明同时有足够多的大值}
+对 $8\le2^j\le N^\xi/2$，用定理一作差，有
+\[
+    N^{-1}\#\{N\le n<2N:4^j<\ph(n)\le4^{j+1}\}
+                                     \sim 2^{-j-3}.
+\]
+该估计对这些 $j$ 一致。每一段对平均的贡献至少为常数倍的 $2^{(2\sigma-1)j}$。若 $\sigma<1/2$，只取第一段就有正下界。若 $\sigma=1/2$，共有 $\asymp\log N$ 段，每段贡献至少一个正常数。若 $\sigma>1/2$，只取最后一段就有下界 $N^{(2\sigma-1)\xi}$ 的常数倍。\done
+
+\sub{一个容易忽视的区别}
+$n$ 的大小对固定门槛的极限频率没有影响，但高次矩可能主要来自极少数下标。即使已经知道每个固定高度出现的比例，也还需要 (7) 和随 $N$ 移动的门槛估计才能得到这里的上下界。
+
+\thinrule
+\captiontext{第 11 页还给出每个大区间中最高峰值的范围。定理二不需要求出最高峰增长的准确指数。}
+
+\newpage
+
+\titleline{用同一排分数定位所有小值}
+沿用定理三中的 $N,H,X,Y,R,z,M$。先只取满足
+\[
+            N\le t=Q/m<2N,\qquad mQ\le X,\qquad m\text{ 正奇},\ Q\text{ 二幂}
+                                                               \tag{8}
+\]
+的点。固定 $m$ 时，$Q$ 为不小于 $Nm$ 的最小二幂，随 $m$ 单调不减。若 $m\le R/N$，则 $Qm\le R^2/N\le X$。下一级 $Q=2R$ 允许的上限为 $X/(2R)$，再高便不可能。因而 (8) 恰对应所有 $m\le M$ 的正奇数，点数是 $M/2+O(1)$。
+
+\sub{按点的大小排序}
+令 $P(t)$ 为不大于 $\sqrt{Xt}$ 的最大二幂。在 $[N,2N)$ 它只可能是 $R$ 或 $2R$。在它固定为 $P$ 的每一段，(8) 恰给出
+\[
+                            t=P/k\quad(k\text{ 正整数}).
+\]
+确实，由 $Q^2/t=mQ\le X$ 可将分子分母同时放大到 $P$。反过来，同时把 $P,k$ 约去 $k$ 的二因子，就得到唯一的 $Q,m$，且 $Q^2/t\le X$。
+
+在同一段内，按递增次序，下一个点是 $P/(k-1)$。两点间距因此为
+\[
+                       (1+o(1))\,\frac{t^2}{P(t)} .\tag{9}
+\]
+这介于 $(1+o(1))t^{3/2}/\sqrt X$ 与 $(2+o(1))t^{3/2}/\sqrt X$ 之间。特别地，其量级为 $H\to\infty$。跨过分段处至多有一个间距不适用此式，而且将两侧分母都放大到 $2R$ 也给出间距 $\gg H$。
+
+\sub{每一段中有几种对子？}
+由于 $k\asymp Y\ge N^\epsilon$，第 6 页引理用 $Z=Y$，表明 $p=\lfloor P/k\rfloor$ 的奇偶性各占一半，误差为 $o(Y)$。按 (3)，偶 $p$ 给出 $p+5,p+6$，奇 $p$ 给出 $p+5,p+7$。还需处理等号条件和其他公差。
+
+\newpage
+
+\titleline{从定位点回到真实的最小公差}
+在 (8) 中 $m=O(Y)=o(N)$。若 $Q-pm\le32$，则 $m$ 整除某个 $Q-h,\ 0\le h\le32$。由主稿第 22 页的初等约数界，所有这些参数对合计至多 $N^{o(1)}=o(Y)$ 个。剩下各对均可用 (3)。
+
+\sub{边界只影响少数点}
+以 $m(Q\pm1)\le X$ 代替 $mQ\le X$，每个 $Q$ 的乘数上界改变 $O(X/Q^2)$。只须看 $Q\asymp\sqrt{XN}$ 的情形，因为 $Q/m\in[N-7,2N+7]$ 时，若两个条件结果不同，必有 $Q^2\asymp XN$。故总共只影响 $O(1)$ 个点。长度范围向两端放宽七，也只影响 $O(1)$ 个点，由 (9) 或把所有分数放大到同一分子可知。
+
+反过来，对所有真正标出的下标，取其最小公差。第 8 页仅需删去 $o(Y)$ 个例外，余下都有 $Q/m\ge N-7$ 的表示。由 $m(Q\pm1)\le X$ 得 $m=O(Y)$，所以 $m=o(Q/m)$。用端部判据又知 $Q/m\le A(d)<2N$。于是也只可能来自刚才的点及边界误差。
+
+\sub{对子和间距}
+因此，在改变 $o(Y)$ 个标记后，整张表正好由上页的对子组成。改变一个标记只会影响有界个相邻或隔一项的对子，故两类对子数各是 $M/4+o(Y)$。相邻两对之间若按第一项算距离，(9) 至多增加有界误差。删去所有受到改变的对子及其相邻间距，损失仍是 $o(Y)$。定理三成立。\done
+
+\sub{每个大区间都有很高的峰}
+在定理三中取 $X=N^{1+2\delta}$，其中 $\delta>0$ 任意小。第二类对子有 $\gg N^\delta$ 个。由\pk{}定理三，在 $d\le N^{13/5-\varepsilon}$ 范围内，同一对附近只能有原来的两个符号。不同商的距离至少为 $N^{1/5+o(1)}$。所以每个这样的中间项都超过此门槛。令 $\varepsilon,\delta$ 任意小，得到
+\[
+                N^{8/5-o(1)}\le\max_{N\le n<2N}\ph(n)\ll N^2 .
+\]
+
+\newpage
+
+\titleline{中间项何时可以精确算出？}
+取第二类对子 $p+5,p+7$，$p$ 为奇数。写 $Q=pm+h$，其中 $0<h<m$，$Q$ 为二幂，$m$ 为正奇数，$m=o(p)$。令 $T$ 为满足下式的最小二幂
+\[
+                              T(2m-h)>p+2 .
+\]
+那么典型公式在 $n=p+6$ 处取到的参数恰是
+\[
+                    \boxed{\quad \Qd(n)=TQ,\qquad m'=Tm-1.\quad}
+\]
+
+\sub{只需将乘数减一}
+在分母 $TQ$ 上，中心的允许区间为 $(TQ/(p+2),TQ/(p+1)]$。右端小于 $Tm$。从 $Tm$ 到左端的距离为 $T(2m-h)/(p+2)$，由选择知大于一且至多为二。到右端的距离为
+\[
+             \frac{T(m-h)}{p+1}\le
+                 \frac{2(p+2)(m-h)}{(p+1)(2m-h)}\le1 .
+\]
+最后一步等价于 $2m\le(p+3)h$，由 $m=o(p)$ 和 $h\ge1$ 保证。故 $Tm-1$ 确实在区间内。当分母减半时，左端到 $Tm/2$ 的距离至多一，左端又不包含在内，因而没有整数。更早命中也会在这一级留下整数，矛盾。
+
+\sub{尺度接近三次时，几乎每对都命中}
+取 $H\to\infty,\ H\le N^\xi$，其中 $\xi$ 如第 7 页所选。由 (1)，公式失效的下标有 $O(N^{1-\eta})=o(Y)$ 个。因此除 $o(Y)$ 个对子外，第二类的中间项都满足 $D(n)=(Tm-1)(TQ+s')$，其中 $s'$ 由第 3 页的模四条件给出。由 $T$ 的取值和 $Q/m=p+O(1)$ 可得
+\[
+                   \frac14-o(1)\le D(n)/n^3\le4+o(1).
+\]
+例如 $p=1129,Q=32768,m=29,h=27$ 时，$T=64$，$Tm-1=1855$。这给出 $D(1135)=1855(2^{21}-1)$，三项都可在精确表中独立核验。这个例子仅用来演示算法，不要求小参数满足渐近证明的起算条件。
+
+\newpage
+
+\titleline{八对真实的小值与公式样本}
+取 $N=512,\ X=512^2$，则 $R=8192,\ z=\sqrt2,\ M=16$。精确表中确有 $16$ 个标记。第 10 页的八个点依次是 $8192/k$，$k$ 从 $16$ 降到 $9$。将分数约分，得到下表
+\begin{center}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$&$Q$&$m$&$p$&$h$&实际标记的两个长度\\\midrule
+16&512&1&512&0&512,\ 514\\
+15&8192&15&546&2&551,\ 552\\
+14&4096&7&585&1&589,\ 590\\
+13&8192&13&630&2&634,\ 636\\
+12&2048&3&682&2&687,\ 688\\
+11&8192&11&744&8&749,\ 750\\
+10&4096&5&819&1&822,\ 824\\
+9&8192&9&910&2&914,\ 916\\
+\bottomrule
+\end{tabular}
+\end{center}
+每行的两个最小值都是 $m(Q\pm1)$。这里没有一行满足 $h>32$，所以不能按 (3) 硬套长度。例如 $p=910$ 为偶数，但这两个值恰好错过 $915$。精确表里 $5\le n\le1263$ 的 $1259$ 个中间下标中，$\ph(n)>32,64,256,1024$ 的计数依次为 $57,27,13,10$。
+
+\sub{用预测公式检查比值落在门槛哪一侧}
+下表每一行在起点开始的十万个连续下标上用 $\dt$ 计算，统计 $\widehat{\ph}$ 超过给定倍数的次数。这些大下标没有逐个穷举最小公差。
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+起点 & $>32$ & $>64$ & $>256$ & $>1024$\\\midrule
+192000&6154&3040&1537&760\\
+190000000&6246&3123&1559&779\\
+250000000&6255&3128&1562&782\\
+330000000&6264&3119&1571&789\\
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{运行 \texttt{python check\_spikes.py} 可重算全部例子，并逐一比较第 5 页的共同分母判据和两个精确整数的大小关系。程序对有限样本的核对不证明极限频率。}
+
+\thinrule
+\captiontext{最初问题见\orig{}。这里把给出同一最长长度的奇公差取最小值，研究由此得到的连续三个数。}
+\newpage
+
+\titleline{为什么要从超过十六倍说起？}
+\sub{定理四 \quad 从一倍到十六倍都没有自然密度}
+取固定实数 $1<u\le16$。满足 $\ph(n)>u$ 的下标没有自然密度，但有对数密度。令 $q(t)$ 是所有 $2^j/t^2$ 中唯一落在 $[1/4,1/2)$ 的值，写
+\[
+     B=(5q/2-1)_+,\quad F(q)=3/8-q/2+B/2,\qquad x_+=\max(x,0).
+\]
+则 $[N,2N)$ 内任一子区间 $I$ 上有
+\[
+       \#\{n\in I:\ph(n)>u\}=\int_I P_u(q(t))\,dt+o(N),\tag{10}
+\]
+其中误差对区间一致。局部比例与全局对数密度如下
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+门槛 & $P_u(q)$ & 对数密度\\\midrule
+$1<u<4$ & $\min(q,(1-q)/2)$ & $\tfrac12\log_2(3/2)$\\[3pt]
+$u=4$ & $(1-q+\min(q,1-2q)+2B)/4$ & $\tfrac14\log_2(48/25)$\\[3pt]
+$4<u<16$ & $F(q)$ & $3/8-\tfrac12\log_2(5/4)$\\[3pt]
+$u=16$ & $F(q)/2$ & $3/16-\tfrac14\log_2(5/4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.98\linewidth]{height-phases.pdf}
+\end{center}
+\captiontext{横轴表示相位 $q$，纵轴为超过门槛的局部比例。上面四条随相位起伏，底下两条对应 $32$ 和 $64$，分别恒为 $1/16$ 和 $1/32$。当门槛恰为一时，事件就是局部峰，有自然密度 $3/8$，见《下一个最小公差会升还是降？》。}
+
+\newpage
+
+\titleline{分成三种相互排斥的位置}
+由 (1)，固定门槛时可用 $\widehat{\ph}$ 代替 $\ph$。因 $u>1$，由 (2) 只需考虑奇数 $n$。仍取 $Q=\max(\Qd(n-1),\Qd(n+1))$。以 $E_0$ 表示 $\Qd(n)>Q$，$E_1$ 表示 $\Qd(n)>2Q$，$E_2$ 表示 $\Qd(n)>4Q$。有
+\[
+ E_2\subseteq E_1\subseteq E_0,\qquad
+                x=\frac{Q}{n-9/2},\qquad w=Q/n^2 .
+\]
+在固定 $Q$ 的尺度，把第 4 页的左、中、右三个区间分别记为 $L,C,R'$。减去 $x$ 后，在端点 $O(1/n)$ 的误差以内，它们为
+\[
+ L=[w/2,7w/2],\quad C=[-w/2,w/2],\quad R'=[-3w/2,3w/2].
+\]
+讨论时把整数点也减去 $x$。$E_0$ 要求 $C$ 不含整数，$E_1$ 还要求不含半整数。$L,R'$ 都要有整数，且不能同时有偶整数，否则 $Q$ 可以减半。
+
+\sub{分母取到最大值的是哪一侧？}
+先看 $R'$ 没有偶整数。它有唯一的奇整数 $m$。
+\begin{itemize}
+  \item 情形 $\mathsf S$ 为 $m>x$。此时 $m$ 必在 $L$ 中，两侧在 $Q$ 处共享一个整数。允许左侧在更小分母处已经命中。
+  \item 情形 $\mathsf R$ 为 $m<x$。此时 $L$ 中的第一个整数为 $m+1$，是偶数，所以只有右侧的最小分母等于 $Q$。
+\end{itemize}
+若 $R'$ 有偶整数，$L$ 没有偶整数。称为情形 $\mathsf L$。此时 $L$ 有唯一奇整数 $l$。右侧的偶整数只能是 $l-1$。因为 $l+1$ 已在 $L$ 右方，而 $l-1$ 必在 $L$ 左端以左，故 $l-1\le x+w/2$。所以 $l-3<x-3w/2$，因为 $3w<2$。在 $\mathsf R$ 中同理有 $3w<2$，且 $m+1$ 严格高于 $L$ 的左端。边界暂略，误差控制见第 17 页。
+
+\newpage
+
+\titleline{六个区间长度与两个临界值}
+在 $\mathsf S$ 中写 $y=m-x$，在 $\mathsf R$ 中写 $y=x-m$。两者都有
+\[
+                     w/2<y<\min(3w/2,1-3w/2).
+\]
+后一个上限排除右侧的偶整数。$\mathsf R$ 还需 $y>1-7w/2$ 才能命中左侧。在 $\mathsf L$ 中取 $y=x-(l-1)$，把 $l$ 在 $L$ 中、$l-1$ 在 $R'$ 中且不在 $C$ 中、$l+1$ 不在 $L$ 中合并，得
+\[
+       \max(w/2,1-7w/2)< y<\min(3w/2,2-7w/2).
+\]
+这些条件均要求 $w<1/2$，而 $E_1$ 都只需再加 $y<1/2-w/2$，因为 $y-w/2<w<1/2$。
+
+\sub{对每个 $Q$ 分别算长度}
+记 $S_j,R_j,L_j$ 为 $E_j$ 在三种情形中的 $y$ 区间长度，$T=(5w-1)_+$。由上面各端点相减可得
+\[
+ \begin{aligned}
+    S_0&=\min(w,1-2w)_+,& S_1&=\min(w,1/2-w)_+,\\
+    R_0&=\min(T,S_0),& R_1&=\min(T,S_1),\\
+    L_0&=\min(T,w,2-4w)_+,& L_1&=R_1 .
+ \end{aligned}
+\]
+$x$ 按模二计，三种情形都指定了相应整数的奇偶性。故每个长度除以二才是奇数内部的比例，再除以二得到全体下标中的比例。
+
+\sub{门槛恰为四和十六时}
+若 $\Qd(n)=kQ,\ k=2,4$，则相对高度趋于 $k^2$。在 $\mathsf S,\mathsf L$ 中，至少一侧在 $Q$ 处的分子大于 $Q/a$，由第 4 页的严格比较得 $\widehat{\ph}<k^2$。在 $\mathsf R$ 中，最大外侧值来自右侧且其分子 $m\le Q/(a+1)$。中间分子大于 $kQ/(a+1)$，至少为 $km+1$，同样比较得 $\widehat{\ph}>k^2$。
+
+所以门槛四所需的长度为 $S_1+R_0+L_1$。门槛十六时，在 $E_2$ 的比例 $1/16$ 上再加 $\mathsf R$ 中 $E_1$ 的贡献即可，因为第 4 页已排除 $E_2$ 中这一情形的非零比例。
+
+\newpage
+
+\titleline{局部起伏如何排除自然密度}
+\sub{把长度相加}
+对固定的 $n$，将 $w$ 取遍 $q,q/2,q/4,\ldots$。设 $\Sigma$ 表示对这些值求和。用上页的分段函数，有
+\[
+ \begin{aligned}
+   \Sigma S_0&=q+\min(q,1-2q), &\Sigma S_1&=1/2,\\
+   \Sigma R_0&=\min(q,1-2q)+B,&\Sigma R_1&=1/2-q+B,\\
+   \Sigma L_0&=\min(q,2-4q)+B,&\Sigma L_1&=\Sigma R_1 .
+ \end{aligned}
+\]
+除了第一行的几何级数尾项，只有 $q$ 和 $q/2$ 可能贡献。门槛在 $(1,4)$ 或 $(4,16)$ 时，分别将两列纵向求和再除以四。门槛等于端点时用上页的组合，得到第 14 页的四个函数。
+
+严格地说，在 $[N,2N)$ 上先只保留 $Q\ge\delta N^2$，只剩有界多个二幂。由《下一个最小公差会升还是降？》第 5 页 (4)，在奇数内部 $x$ 对二取模均匀分布，在任意子段上都可用 $o(N)$ 误差计算。把 $w$ 的取值切成足够小的段，用两端值夹住上页的各边界，原先 $O(1/n)$ 的移动不影响结果。其余 $Q$ 至多涉及 $O(\delta N+\log N)$ 个下标，因为固定右侧 $Q,m$ 时只可能有三个目标。相应几何尾项为 $O(\delta)$。令 $\delta\downarrow0$，即得 (10)。
+
+\sub{两种密度的区别}
+若存在自然密度，则在 $N=2^r$ 时，对于任何固定 $1\le c<d\le2$，区间 $[cN,dN)$ 上的比例都趋于同一常数。然而 $q(Ny)=q(y)$，表中每个函数在某个开区间严格单调。将 $c,d$ 分别取在不同小段，(10) 给出不同极限，矛盾。
+
+用 $1/n$ 加权则不同。对 (10) 分部求和，每个二倍区间的加权比例等于
+\[
+                    \frac{1}{\log 2}\int_{1/4}^{1/2}P_u(q)\frac{dq}{q}+o(1),
+\]
+因为 $q(t)$ 在该区间走过两个对数周期。按 $1/3$ 和 $2/5$ 切开积分得到第 14 页的数值。累加各段并略去最后不完整的一段即可。\done
+
+\captiontext{程序 \texttt{check\_height\_cells.py} 在有理数网格上枚举原始条件，核对六个区间长度以及求和公式。}
+\end{document}

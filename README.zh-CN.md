@@ -1,6 +1,6 @@
 # Thue–Morse 数列中最长同色等差数列的长度
 
-[English](README.md) · [主定理](modules/ThueMorse.lean#L104) · [单文件证明](ThueMorseFull.lean)
+[English](README.md) · [主定理](modules/ThueMorse.lean#L104) · [单文件证明](ThueMorseFull.lean) · [后续研究](research/)
 
 本仓库用 Lean 4 证明了 [Joshi 和 Rust 第 3.7 问](https://arxiv.org/pdf/2501.05830v2#page=7)的三个结论。
 
@@ -24,7 +24,13 @@
 lean -j1 -DwarningAsError=true ThueMorseFull.lean
 ```
 
-结束时，`TM.JoshiRust`、`TM.small_iff` 和 `TM.full_range` 的公理列表均应只有 `propext`、`Classical.choice`、`Quot.sound`。也可以运行 `lake build` 编译全部 29 个模块。[lean-toolchain](lean-toolchain) 指定了版本。
+结束时，`TM.JoshiRust`、`TM.small_iff` 和 `TM.full_range` 的公理列表均应只有 `propext`、`Classical.choice`、`Quot.sound`。运行 `lake build ThueMorse` 可以编译原有的 29 个分类证明模块。`lake build` 会同时核验分类证明和后续证明。[lean-toolchain](lean-toolchain) 指定了版本。
+
+## 最小奇公差和起点
+
+[后续研究](research/)考察使 $A(d)=n$ 的最小正奇公差 $D(n)$。在仓库根目录运行 `lake build TmSpikes` 可核验新增的[精确长度和起点定理](research/kit/TmFollowup.lean)以及[尖峰两侧的长度公式](research/kit/TmSpikes.lean#L446)。
+
+[九篇研究札记合订本](research/tm-research.pdf)给出证明思路和计算方法。[3069 个最小值](research/kit/minima.csv)来自有限搜索，渐近结论是尚未经过同行评审的数学证明稿。Lean 证明覆盖了指定公差的全局最长长度，尚未形式化对所有公差取最小值的论证。
 
 ## 证明路线
 

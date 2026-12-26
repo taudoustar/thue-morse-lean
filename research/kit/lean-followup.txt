@@ -1,0 +1,8 @@
+'TM.Twin.short_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TM.Twin.twin_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TM.Twin.power_plus_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TM.Twin.example_69' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TM.Twin.example_261' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TM.Starts.plus_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TM.Starts.minus_even_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TM.Starts.minus_odd_all' depends on axioms: [propext, Classical.choice, Quot.sound]

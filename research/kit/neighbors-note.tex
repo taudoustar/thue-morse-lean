@@ -1,0 +1,442 @@
+\input{base}
+\newcommand{\notetitle}{相邻最小奇公差的升降}
+\fancyhead[L]{\color{sea}\ui\small 组合数论\quad\textbar\quad 研究札记}
+\fancyfoot[L]{\color{muted}\small\ui 证明稿\enspace · \enspace 2026 年 12 月 26 日}
+\hypersetup{pdftitle={Thue–Morse 相邻最小奇公差的升降与比值}}
+\newcommand{\orig}{\href{https://arxiv.org/pdf/2501.05830v2\#page=7}{Joshi 和 Rust 的第 3.7 问}}
+\newcommand{\repo}{\href{https://github.com/taudoustar/thue-morse-lean/tree/f972bdcfc7b490e9dc68bd9b7fabf917edfdbc7d}{分类定理的 Lean 证明}}
+\newcommand{\xx}{\mathbin{\oplus}}
+\newcommand{\ddt}{\partial}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\two}{2^{\mathbb Z_{\ge0}}}
+\newcommand{\rr}{\mathcal R}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\bit}[1]{\text{\ttfamily #1}}
+\newcommand{\vp}{\nu_2}
+\newcommand{\cnt}{\mathcal C}
+\newcommand{\res}{\operatorname{rem}}
+\newcommand{\bol}{\boldsymbol}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\LL}{\mathcal L}
+\linespread{1.27}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\old}{《最小奇公差通常有多大？》}
+\newcommand{\oo}{n^{o(1)}}
+\newcommand{\dy}{\operatorname{pow}_2}
+\newcommand{\cost}{\mathsf C}
+\newcommand{\sml}{L^{o(1)}}
+\newcommand{\ip}{\operatorname{dist}}
+\newcommand{\rad}{\mathfrak r}
+\newcommand{\eqv}{\ \Longleftrightarrow\ }
+\newcommand{\cl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\dt}{\mathcal D}
+\newcommand{\osc}{\mathcal F}
+\newcommand{\prf}{《每个长度都能用多大的公差实现？》}
+\newcommand{\paper}{《最小奇公差的公式与分布》}
+\newcommand{\up}{\mathsf{U}}
+\newcommand{\dn}{\mathsf{D}}
+\newcommand{\ev}{\mathsf{R}}
+\newcommand{\od}{\mathsf{L}}
+\newcommand{\same}{\mathsf{S}}
+\newcommand{\Qd}{\mathcal Q}
+\newcommand{\dens}{\operatorname{dens}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\len}{\operatorname{len}}
+\begin{document}
+\titleline{下一个最小公差会升还是降？}
+给定 Thue--Morse 颜色 $t(x)$，即非负整数 $x$ 的二进制数位和模二。记 $A(d)$ 为所有起点上，公差为 $d$ 的同色等差数列的最大项数。用
+\[
+                       D(n)=\min\{d>0:d\text{ 奇},\ A(d)=n\}
+\]
+表示实现恰好 $n$ 项的最小奇公差。以下只讨论 $n\ge6$，这些长度均可实现，见\repo{}。同一公差不会对应两个最长长度，所以不同的 $D(n)$ 从不相等。
+
+\sub{定理一 \quad 四种局部形状的自然密度}
+令 $\up$ 表示最小值上升，$\dn$ 表示下降。在 $D(n-1),D(n),D(n+1)$ 中，以下四种情形的自然密度分别为
+\begin{center}
+\includegraphics[width=.99\linewidth]{neighbors-turns.pdf}
+\end{center}
+\[
+ \begin{array}{c|cccc}
+   &\up\up&\up\dn&\dn\up&\dn\dn\\\hline
+   &\text{连续上升}&\text{局部峰}&\text{局部谷}&\text{连续下降}\\
+   \text{自然密度}&1/8&3/8&3/8&1/8
+ \end{array}
+\]
+所以相邻两项发生上升和下降的机会各半，连续两次比较改变方向的比例为 $3/4$。只看奇数或只看偶数作中间项时，这四个比例一般都不收敛。
+
+\sub{比值也有精确的规律}
+在奇数 $n$ 中，下列三个不等式成立的相对自然密度依次为
+\[
+\begin{array}{c|ccc}
+ D(n)/D(n+1)&>8&>16&>32\\\hline
+ \text{相对自然密度}&1/2&3/8&1/4
+\end{array}
+\]
+为何把门槛从 $8$ 提高到 $16$ 会出现中间的 $3/8$？关键在于比值经常非常接近 $16$，需要判定从哪一侧接近。
+
+\thinrule
+\captiontext{本文是研究证明稿。关键前提为配套稿\paper{}的定理一。下述推导和该前提均尚未经同行评审或 Lean 形式化。不主张文献优先权。}
+
+\newpage
+
+\titleline{三个可以继续追问的问题}
+\sub{定理二 \quad 最长能朝同一方向走几步？}
+这里一步指一次相邻比较。连续下降四步、连续上升五步的起始下标集合，均具有自然密度零。这并没有排除个别更长的单调段。
+
+把长度上限退一步，结论会改变。对数密度是用 $1/n$ 作权重求比例的极限。有
+\[
+ \begin{array}{c|c}
+ \text{从指定下标开始}&\text{对数密度}\\\hline
+ \up\up\up\ \text{或}\ \dn\dn\dn\ \text{各自}
+                &(1-\log_2(4/3))/16\\[2pt]
+ \up\up\up\up &\log_2(1225/1152)/16
+ \end{array}
+\]
+表中三种模式都没有自然密度。连续上升四步的对数比例约为 $0.554\%$，虽然少见，仍必然有无穷多个。
+
+\sub{定理三 \quad 奇数到下一个偶数的比值}
+以下比例在奇数内归一化。令 $V(n)=D(n)/D(n+1)$。若整数 $j\ge1$，固定 $4^j<c<4^{j+1}$，则 $V(n)>c$ 的自然密度为 $2^{-j}$。若门槛恰好是 $4^j$ 且 $j\ge2$，则
+\[
+         \boxed{\quad\dens\{V(n)>4^j\}=3\cdot 2^{-j-1}.\quad}
+\]
+在奇数内 $D(n)>D(n+1)$ 的对数密度为 $(\log_2 3)/2$，约为 $79.25\%$，自然密度不存在。偶数内的情况正好补足，使总自然密度等于一半。
+
+\sub{推导路线}
+第 3 至 5 页给出局部计数规则。第 6 至 8 页证明定理一，第 9 至 10 页证明定理二。第 11 至 12 页单独证明比值结论，最后一页给出复核数据。整个论证只在取极限时删去密度零的集合，没有把抽样当成证明。
+
+\newpage
+
+\titleline{把问题换成有理区间中的二幂分母}
+\sub{从前稿引入的一个结论}
+对目标 $n\ge9$，置 $u=n-4$。当 $n$ 奇时取 $\ell=1$，偶时取 $\ell=3$。找最小的二幂 $Q=\Qd(n)$ 使
+\[
+                   \frac1u<\frac mQ\le\frac1{u-\ell} \tag{1}
+\]
+对某个整数 $m$ 成立。第一个分母对应唯一的整数 $m$，且 $m$ 为奇数。若有偶数，就已能在分母减半时找到同一个分数。若有两个整数，其间必含偶数。
+
+记 $p=\lfloor Q/m\rfloor$。在 $s_0=\pm1$ 中选取满足
+\[
+                    (p+3+(p\bmod2))m+s_0\equiv2\bmod4
+\]
+的那个。$p=n-5$ 时取 $s=s_0$，否则取 $s=-s_0$。由\paper{}定理一，在每个 $[N,2N)$ 上，除去 $O(N^{1-\eta})$ 个下标外，有
+\[
+                       D(n)=m(Q+s),\qquad\eta>0 .\tag{2}
+\]
+以下一次只看有限个相邻长度，所以只要排除同一例外集的有限次平移，仍然只删去密度零的集合。
+
+\sub{比较最小值只需分两步}
+在任何固定数目的相邻下标之间，
+\[
+                       D(n)=\frac{\Qd(n)^2}{n}(1+O(1/n)).
+\]
+因此两个不同分母的大小直接决定两个最小值的次序，因为二幂之间至少相差两倍。
+
+若 $n$ 为奇数，(1) 的区间被 $n+1$ 的区间包含。当分母相同，乘数 $m$ 必相同。此时 $p=n-5$ 偶，两个符号相反。于是从 $n$ 到 $n+1$ 上升的充要条件是分母相同且 $s_0=-1$。由于 $p+3=n-2$，这就是
+\[
+                    \Qd(n)=\Qd(n+1),\qquad m\equiv n\bmod4.\tag{3}
+\]
+
+\newpage
+
+\titleline{三个相邻区间放在同一把尺子上}
+始终以奇数 $n$ 为中心。上一个偶数、该奇数和下一个偶数在 (1) 中的区间为
+\[
+\begin{array}{c|c}
+       n-1 &(1/(n-5),\,1/(n-8)]\\
+       n   &(1/(n-4),\,1/(n-5)]\\
+       n+1 &(1/(n-3),\,1/(n-6)] .
+\end{array}
+\]
+前两个只在端点接壤，且这个端点只属于奇数区间。它们不能有相同的最小二幂分母。否则两个不同的奇分子之间有一个偶数，而两个区间的并覆盖中间所有分子。
+
+\sub{统一尺度}
+取 $F$ 为不小于 $n^2/3$ 的最小二幂，置
+\[
+                 q=F/n^2\in[1/3,2/3),\qquad
+                 x=F/(n-9/2).
+\]
+将所有区间乘 $F$。利用 $F/(n-a)=x+(a-9/2)q+O(1/n)$，在误差 $O(1/n)$ 内，三个区间的位置如下。
+\begin{center}
+\includegraphics[width=.99\linewidth]{neighbors-window.pdf}
+\end{center}
+\captiontext{以 $x$ 为零点，横轴单位为 $q$。区间左开右闭。上一个偶数的区间与奇数区间接壤，下一个偶数的区间从两侧各多伸出一个单位。}
+
+在讨论 $n+2i$ 及其邻居时，仍使用同一个 $F,q$，只需把 $x$ 换为 $x_i=x-2iq$。这对任意固定的 $i$ 都成立。恰在 $F$ 变化处的有界个下标可以略去。
+
+两个偶数区间长约 $3q\ge1$，最小分母都不超过 $F$。更小的分母在这把尺子上就是间距翻倍、再翻倍的整数点。奇数区间长约 $q<1$，只可能包含一个整数或没有整数。后者意味着奇数的分母比相邻两个偶数都大。
+
+\newpage
+
+\titleline{为什么可以把位置当作均匀变量？}
+第 4 页省下的 $O(1/n)$ 会影响某些端点。下面说明，取极限时可以忽略这些下标，而且在 $q$ 近似固定时，可以将 $x$ 对任意固定整数取模后看作均匀分布。
+
+\sub{在同余类内均匀}
+取固定正整数 $a,b$。在 $N\le n<2N$ 中 $F$ 固定的任意子区间 $I$ 上，再要求 $n$ 处于模 $a$ 的某个指定类。对任意弧 $J\subset[0,b)$，有
+\[
+    \#\{n\in I:\ n\text{ 属指定类},\ x\bmod b\in J\}
+                   =\frac{|I|}{a}\frac{|J|}{b}+o(N).\tag{4}
+\]
+这就是\paper{}第 29 页的分块论证。为便于复核，在此写出变化的部分。对固定非零整数 $h$，沿 $n=n_0+aj$ 取长度 $\lfloor N^{1/3}\rfloor$ 的小段。在这一段上 $h x/b$ 的线性近似斜率为
+\[
+                         -\frac{a h F}{b(n_0-9/2)^2},
+\]
+一致误差 $O_{a,b,h}(N^{-1/3})$。斜率单调且导数绝对值与 $1/N$ 同阶。距整数不到 $\epsilon$ 的坏段总长度 $O_{a,b,h}(\epsilon N+N^{1/3})$。好段上用几何级数，先令 $N$ 趋于无穷再令 $\epsilon$ 趋于零。对弧用有限三角多项式逼近即得 (4)。
+
+\sub{慢变的区间与奇部}
+将 $[N,2N)$ 再分成长至多 $\epsilon N$ 的子段。在每一段内 $q$ 变化 $O(\epsilon)$，故对于有限个随 $q$ 分段线性变化的边界，可用上下界夹住，最后令 $\epsilon$ 趋于零。因此 $O(1/n)$ 误差只影响 $o(N)$ 个下标。
+
+若需指定一个整数 $m$ 的奇部模四，先忽略 $2^h\mid m$ 的情况，固定 $h$ 后使用 (4) 中的 $b=2^{h+1}$。被忽略部分占比 $O(2^{-h})$。令 $h$ 趋于无穷即可。所以给定固定的二进制阶后，奇部模四仍在 $1,3$ 中等分，也独立于 $n\bmod4$。
+
+\newpage
+
+\titleline{一次反常升降的条件}
+对奇数 $n_i=n+2i$，用三个事件记录两边的比较
+\[
+ \begin{aligned}
+ \ev_i &: D(n_i-1)>D(n_i),\\
+ \od_i &: D(n_i)<D(n_i+1),\\
+ \same_i &: \Qd(n_i)=\Qd(n_i+1).
+ \end{aligned}
+\]
+若中间的奇数区间没有整数，三者均不发生。否则设该整数为 $m_i$，令
+\[
+    \delta_i=m_i-x_i,\quad a=q/2,\quad b=\min(a,1-3q/2),
+                  \quad C=\min(q,1-q).
+\]
+此时 $|\delta_i|\le a$。先在下标 $i=0$ 说明，略去下标。由第 5 页，端点相等的集合可以忽略。
+
+\sub{分母相同和右侧上升}
+若 $m$ 偶，奇数区间在间距二的网格上已有整数。右边偶数区间长 $3q<2$，在这张网格内不可能有别的整数，故 $\same$ 成立。若 $m$ 奇，则须排除右边偶数区间中的 $m\pm1$。这等价于 $|\delta|\le b$。综上
+\[
+      \Pr(\same)=a+b=C,\qquad
+       \od\ \Longleftrightarrow\ \same\text{ 且 }m/2^{\vp(m)}\equiv n\bmod4 .
+\]
+这里 $\Pr$ 表示由 (4) 给出的局部比例，$m$ 的每个奇偶类各有单位长度上的半数整数。由 $n\bmod4$ 等分，$\Pr(\od)=C/2$。
+
+\sub{左侧下降}
+令 $g=2^{\vp(m)}$。左边偶数区间在这张间距 $g$ 的网格上无点，正是 $\ev$ 发生的条件。只须检查 $m+g>x+7q/2$。故奇数 $m$ 不合格，$4\mid m$ 时总合格，$m\equiv2\bmod4$ 时要求 $\delta>7q/2-2$。所以
+\[
+ \Pr(\ev)=\frac{q+\min(q,2-3q)}4=\frac C2,\qquad
+                      \ev\Longrightarrow\same .
+\]
+再次用 $n\bmod4$ 等分，$\Pr(\ev\cap\od)=C/4$。
+
+\newpage
+
+\titleline{相邻两个奇数的窗口如何相交？}
+假设两个相邻奇数区间在分母 $F$ 处都有整数。这两个整数必是 $m,m-1$。因为区间彼此分离，而合起来的总跨度仅 $3q<2$。于是
+\[
+                  m_1=m_0-1,\qquad
+                  \delta_1=\delta_0+2q-1 .
+\]
+特别地，$\ev_0,\ev_1$ 不可能同时发生，因为都要求偶整数。
+
+\sub{同时有相同分母}
+当 $\same_0,\same_1$ 都发生时，$\delta_0,\delta_1$ 各自限制在以零为中心的区间中，半宽对偶数为 $a$，对奇数为 $b$。固定 $m_0$ 的任一奇偶性，$ \delta_0$ 的可用区间长为
+\[
+ J=\begin{cases}
+        3q-1,&1/3\le q\le1/2,\\
+        2-3q,&1/2\le q<2/3 .
+    \end{cases}
+                 \qquad J=3C-1 .\tag{5}
+\]
+第一行由两半宽均为 $q/2$、中心相距 $1-2q$ 得出。第二行中心相距 $2q-1=a-b$，较短区间完全包含在较长区间内。
+
+若 $m_1$ 偶，则 $\ev_1$ 也成立。事实上 $q\le1/2$ 时偶数已足够，$q>1/2$ 时 $\delta_1\ge-b+2q-1=7q/2-2$。若 $m_1$ 奇，则 $\ev_1$ 一定不成立。因此
+\[
+       \Pr(\same_0\cap\ev_1)=J/2,\qquad
+                   \Pr(\od_0\cap\ev_1)=J/4 .\tag{6}
+\]
+第二式利用 $n\bmod4$ 的等分。
+
+\sub{连续两个符号的取法}
+后面还会用到两个 $\same$ 上的符号联合等分。给定两个区域、偶分子的二进制阶和两个分子的奇偶顺序，奇分子模四由相邻关系及偶分子模四确定。偶分子的奇部模四仍是均匀的。再利用 $n\bmod4$ 的独立性，两处的 (3) 有四种等可能结果。
+
+\newpage
+
+\titleline{合并奇偶后，周期项刚好抵消}
+奇数作中间项时，$\ev_0$ 是左边的一次下降，$\od_0$ 是右边的一次上升。因此局部谷的比例为 $C/4$。局部峰的比例是二者都不发生的 $1-3C/4$。
+
+偶数作中间项时，左边的上升为 $\od_0$，右边的下降为 $\ev_1$。由 (6)，两者同时发生的比例为 $J/4$。合起来得到
+\[
+\begin{array}{c|cccc}
+    &\up\up&\up\dn&\dn\up&\dn\dn\\ \hline
+ \text{奇数居中}&C/4&1-3C/4&C/4&C/4\\[2pt]
+ \text{偶数居中}&(1-C)/4&(3C-1)/4&(3-C)/4&(1-C)/4\\[2pt]
+ \text{两行均值}&1/8&3/8&3/8&1/8
+\end{array}
+\]
+\begin{center}
+\includegraphics[width=.98\linewidth]{neighbors-local.pdf}
+\end{center}
+\captiontext{横轴是 $q=F/n^2$。两条变化的曲线是奇数居中和偶数居中时成为局部峰的比例。两者等权平均恒为 $3/8$。}
+
+\sub{从局部比例到自然密度}
+由 (4) 的分段论证，任意 $I\subset[N,2N)$ 内一种模式的实际次数，等于该区间上相应两行均值关于下标的积分再加 $o(N)$，误差对 $I$ 一致。因此总次数等于常数乘区间长度加 $o(N)$。逐次将上限减半求和，得到定理一。
+
+若只取一种中间项奇偶性，表中各列都依赖于 $C$。在 $N=2^k$ 的子列上写 $n=Ny$，则 $q$ 仅依赖 $y$，可选两个固定比例子区间使相应均值不同。若有自然密度，两个区间应得到同一个值，故单独的比例不收敛。\done
+
+\newpage
+
+\titleline{连续三次同方向}
+在后面两页中，先列出从偶数下标开始的六次比较。奇下标开始时就向右移一格。事件与方向的对应为
+\[
+ \begin{array}{c|cccccc}
+ \text{事件}&\ev_0&\od_0&\ev_1&\od_1&\ev_2&\od_2\\\hline
+ \text{发生时}&\dn&\up&\dn&\up&\dn&\up\\
+ \text{未发生时}&\up&\dn&\up&\dn&\up&\dn
+ \end{array}
+\]
+事件的补集用横线表示。
+
+\sub{三次下降}
+连续两次 $\ev$ 不可能，故没有从偶数开始的三次下降，四次下降也被排除。这里及下文的排除均允许密度零的例外。奇数开始的三次下降要求
+$\overline{\od}_0,\ev_1,\overline{\od}_1$。先计 $\ev_1,\overline{\od}_1$，比例为 $C/4$。再减去同时发生 $\od_0$ 的部分。由 (6) 和第 7 页最后一段，这部分的比例为 $J/8$。对两类起点取平均得到
+\[
+              \Pr(\dn\dn\dn)=(C/4-J/8)/2=(1-C)/16 .
+\]
+
+\sub{三次上升}
+若从偶数开始，要求 $\overline{\ev}_0,\od_0,\overline{\ev}_1$。因两次 $\ev$ 互斥，比例为
+\[
+                       C/2-C/4-J/4=(C-J)/4.
+\]
+若从奇数开始，要求 $\od_0,\overline{\ev}_1,\od_1$。由第 7 页，必须 $m_0$ 偶、$m_1$ 奇。取两处 $\same$ 的交集，再选这两个符号，比例为 $J/8$。取平均同样得到
+\[
+                  \Pr(\up\up\up)=(1-C)/16 .
+\]
+
+\sub{对数平均}
+在每个二倍区间中用 $dn/n$ 积分，$q$ 在 $[1/3,2/3)$ 内转过两周，其平均按 $dq/(q\log 2)$ 计算。故
+\[
+         \langle C\rangle=
+         \frac1{\log 2}\left(\int_{1/3}^{1/2}dq+
+                 \int_{1/2}^{2/3}(1/q-1)dq\right)=\log_2(4/3).
+\]
+这也给出第 2 页最后一个奇数下标下降的比例 $1-\langle C\rangle/2$。
+
+\newpage
+
+\titleline{连续四次上升只出现在很小的区域}
+四次上升必须包含 $\od_0,\overline{\ev}_1,\od_1$，故 $m_0$ 偶，$m_1=m_0-1$ 奇。令 $\delta=\delta_0$。再向左或向右多一次上升，分别要求 $\overline{\ev}_0$ 或 $\overline{\ev}_2$。
+
+\sub{当 $1/3<q<1/2$}
+两处 $\same$ 使 $\delta\in[1-5q/2,q/2]$，此时 $\ev_0$ 必发生。若 $\ev_2$ 发生，则其偶分子只能是 $m_0-2$。检验 $|\delta+4q-2|\le q/2$ 即可。故 $\overline{\ev}_2$ 要求 $\delta<2-9q/2$，允许区间的长度为 $\min(3q-1,1-2q)$。
+
+\sub{当 $1/2<q<2/3$}
+此时 $\delta\in[-q/2,2-7q/2]$，于是
+\[
+                 7q/2-2\le\delta+4q-2\le q/2 .
+\]
+故 $m_0-2$ 给出 $\ev_2$。要使 $\overline{\ev}_0$ 发生，须 $m_0\equiv2\bmod4$，且 $\delta<7q/2-2$，允许区间长 $\min(2-3q,4q-2)$。
+
+\sub{两种起点的平均}
+每种情况都要取两个指定符号，给出因子 $1/4$。再乘起点奇偶因子 $1/2$，整点限制分别给出 $1/2,1/4$。故四次上升的局部比例为
+\[
+ f_4(q)=\begin{cases}
+    \min(3q-1,1-2q)/16,&1/3\le q\le1/2,\\
+    \min(2-3q,4q-2)/32,&1/2\le q<2/3 .
+ \end{cases}
+\]
+在 $2/5,4/7$ 处分段，按上页权重积分，得到
+$\big(\log_2(25/24)+\log_2(49/48)\big)/16$。
+
+从偶数开始的五次上升要求同时向左右延伸，已经排除。从奇数开始则要求两次相邻的 $\od_i,\overline{\ev}_{i+1},\od_{i+1}$，第一组迫使 $m_1$ 奇，第二组迫使它偶。由第 8 页同样的固定比例区间论证，三步和四步的非常数比例没有自然密度。定理二得证。\done
+
+\newpage
+
+\titleline{奇数与下一个偶数的分母比}
+对奇数 $n$，令 $Q=\Qd(n+1)$，由区间包含关系可写
+\[
+            \Qd(n)=2^rQ,\qquad r\ge0 .
+\]
+在两项均符合 (2) 时，$V(n)=4^r(1+O(1/n))$。下面直接求 $r$ 的尾概率。这一页的 $Q$ 与第 4 页的统一尺度 $F$ 不同。
+
+\sub{给定第一个偶数分母}
+对每个候选二幂 $Q$，设
+\[
+                 w=3Q/n^2,\qquad x=Q/(n-9/2).
+\]
+在此网格上，偶数区间以 $x$ 为中心，半宽 $w/2$，奇数区间半宽 $w/6$，误差 $O(1/n)$。忽略边界。若 $m$ 为偶数目标的奇分子，要让 $Q$ 恰为第一个可行分母，须且只须
+\[
+                   d=|m-x|\le\min(w/2,1-w/2).
+\]
+第二项排除了近邻的偶分子。根据 (4)，把 $x$ 对二取模，$d$ 在 $[0,1]$ 上均匀，两种方向等可能。
+
+\sub{到更细的网格还没有命中奇数区间}
+固定 $j\ge1$。事件 $r>j$ 要求在分母 $2^j Q$ 上，奇数目标的区间内没有任何整数。令 $v=2^j w,\ y=2^j d$。于是
+\[
+       0\le y\le\min(v/2,2^j-v/2),\qquad \|y\|>v/6 .
+\]
+必有 $v<3$。因为 $v/2\le1+v/6$，只可能 $v/6<y<1-v/6$。又 $2^j-v/2\ge1-v/6$。故这个 $Q$ 的贡献为 $2^{-j}f(v)$，其中
+\[
+ f(v)=
+ \begin{cases}
+    v/3,&0\le v\le3/2,\\
+    1-v/3,&3/2\le v\le3,\\
+    0,&v\ge3 .
+ \end{cases}
+\]
+
+\newpage
+
+\titleline{比值接近四的幂时，从哪一侧接近？}
+\sub{二幂求和正好消去相位}
+对固定 $n$，所有候选 $Q$ 的 $v$ 逐次加倍。令 $v_*$ 为小于 $3$ 的最大一项，则 $3/2\le v_*<3$。从这一项向下相加，
+\[
+                  f(v_*)+\sum_{h\ge1} f(2^{-h}v_*)
+                   =1-v_*/3+v_*/3=1 .
+\]
+因此在奇数中，$r>j$ 的自然密度为 $2^{-j}$。严格地说，在 $[N,2N)$ 上先只计 $Q\ge\epsilon N^2$，便只涉及固定个二幂，可以直接使用 (4)。被忽略的实际目标数为 $O(\epsilon N+\log N)$，因为每个更小的 $Q$ 只有 $O(Q/N+1)$ 个乘数，每个乘数至多对应一个偶数目标。几何级数尾部也为 $O_j(\epsilon)$。最后令 $\epsilon$ 趋于零。
+
+\sub{恰好卡在门槛}
+对固定 $j\ge2$，$r=j$ 的自然密度是 $2^{-j}$。在这层设奇数目标的分子为 $m'$，偶数目标的分子为 $m$，则
+\[
+                \Delta=m'-2^j m\quad\text{为非零奇数}.
+\]
+展开 $D(n)-4^jD(n+1)$，主项是 $2^j Q\Delta$，其余项为 $O_j(m+m')=O_j(Q/n)$。所以只看 $\Delta$ 的符号即可。
+
+把 $x-m$ 换成 $m-x$，每一级的命中条件保持不变，而第一个奇数目标的分子相对 $2^jm$ 的偏移反号。由 (4)，两种方向各占一半。因此门槛恰为 $4^j$ 时，严格大于它的比例为
+\[
+                  2^{-j}+\tfrac12\,2^{-j}=3\cdot2^{-j-1}.
+\]
+门槛在相邻两幂之间时，只须按 $r>j$ 判断。定理三得证。\done
+
+\sub{附带的离散极限分布}
+按对数权重，$r=0$ 的比例是 $\log_2(4/3)$，$r=1$ 为 $1/2-\log_2(4/3)$，$r=j\ge2$ 为 $2^{-j}$。因此 $V(n)$ 的对数加权分布弱收敛到在 $4^j$ 上具有上述质量的离散分布。弱收敛本身无法决定原子处的严格不等号。
+
+\newpage
+
+\titleline{三层复核分别能说明什么}
+\sub{第一层 \quad 区间交集与符号}
+\texttt{check\_orders.py} 取 $q=j/105,\ 35\le j\le70$，在同一把尺子上枚举整数位置与同余类。由于所有端点都是 $1/210$ 的整数倍，检验每个小格中点就能精确计出相应格子的长度。两个边界值按单侧极限解释。脚本分别比较奇偶两行的四种形状及三至五步结论。
+
+\texttt{check\_neighbors.py} 核对第 11 页的分段函数和求和式。两项检查只验证有限参数。这些连续参数上的结论由正文推导保证。
+
+\sub{第二层 \quad 用公式计算较大的数}
+下表每行取所列起点开始的五万个连续中间下标，直接算第 3 页公式。各行合计均为五万。
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+起点 & $\up\up$ & $\up\dn$ & $\dn\up$ & $\dn\dn$\\\midrule
+190000000&6274&18739&18739&6248\\
+210000000&6278&18741&18741&6240\\
+250000000&6211&18782&18783&6224\\
+330000000&6280&18744&18745&6231\\
+\bottomrule
+\end{tabular}
+\end{center}
+这里并未在这些大下标上逐个证明公式恰好命中。固定长度的区间也不属于定理保证的范围。靠近某些二幂的很短区间可能出现明显偏差。
+
+\sub{第三层 \quad 使用真正的最小值}
+《最小奇公差的有限核验》给出了 $4$ 至 $1264$ 的完整表。在 $5\le n\le1263$ 的 $1259$ 处中间下标上，四类计数为
+\[
+                 184,\quad433,\quad432,\quad210 .
+\]
+还出现五次连续四步上升、一次连续四步下降。后者从 $395$ 开始。自然密度为零允许这类例外存在。
+
+\thinrule
+\captiontext{最初的长度问题见\orig{}。本稿所问的是最小公差的相邻变化。该问题与数值核验均独立于对文献优先权的判断。}
+\end{document}

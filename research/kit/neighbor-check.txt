@@ -1,0 +1,8 @@
+PASS piecewise integration checks
+9 1264 minima {'both': 485, 'all': 628, 'fall': 459, 'over8': 231, 'over16': 175, 'over32': 115, 'over64': 86, 'formula-sameQ': 320, 'formula-r1': 54, 'formula-r2': 122, 'formula-r3': 73, 'formula-r4+': 59}
+513 1264 minima {'both': 332, 'all': 376, 'fall': 285, 'over8': 148, 'over16': 116, 'over32': 77, 'over64': 56, 'formula-sameQ': 183, 'formula-r1': 39, 'formula-r2': 75, 'formula-r3': 46, 'formula-r4+': 33}
+9 1264 formula {'all': 628, 'fall': 456, 'over8': 254, 'over16': 198, 'over32': 132, 'over64': 94, 'formula-sameQ': 320, 'formula-r1': 54, 'formula-r2': 122, 'formula-r3': 73, 'formula-r4+': 59}
+134217728 134317728 formula {'all': 50000, 'fall': 36421, 'over8': 22809, 'over16': 17109, 'over32': 11402, 'over64': 8550, 'formula-sameQ': 27173, 'formula-r1': 18, 'formula-r2': 11407, 'formula-r3': 5701, 'formula-r4+': 5701}
+190000001 190100001 formula {'all': 50000, 'fall': 37487, 'over8': 24977, 'over16': 18732, 'over32': 12493, 'over64': 9370, 'formula-sameQ': 24959, 'formula-r1': 64, 'formula-r2': 12484, 'formula-r3': 6246, 'formula-r4+': 6247}
+210000001 210100001 formula {'all': 50000, 'fall': 39734, 'over8': 25021, 'over16': 18755, 'over32': 12507, 'over64': 9382, 'formula-sameQ': 20416, 'formula-r1': 4563, 'formula-r2': 12514, 'formula-r3': 6251, 'formula-r4+': 6256}
+250000001 250100001 formula {'all': 50000, 'fall': 39438, 'over8': 25013, 'over16': 18759, 'over32': 12517, 'over64': 9390, 'formula-sameQ': 21192, 'formula-r1': 3795, 'formula-r2': 12496, 'formula-r3': 6258, 'formula-r4+': 6259}

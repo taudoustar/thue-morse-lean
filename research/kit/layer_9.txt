@@ -1,0 +1,7 @@
+L=9 offsets 76 chains 29 states 425 seconds 0.0069665
+replay 2 cache 5 active 77 scanned 156196 saved_MB 0
+n 8 reachable 424 live 108 rank 2 acyclic 9
+cycle_counts 2^10
+denominator 2^2
+degree_bound 13
+coefficients 1 1 0 1 1 5 9 8 6 4 8 6 10 8 12 10 14 12 16 14 18 16 20 18 22 20 24 22 26 24 28 26 30 28 32 30 34 32 36 34 38 36 40 38 42 40 44 42 46 44 48 46 50 48 52 50 54 52 56 54

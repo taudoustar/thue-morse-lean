@@ -1,0 +1,37 @@
+\documentclass[UTF8,12pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[left=24mm,right=24mm,top=24mm,bottom=22mm,headheight=25pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,graphicx,xcolor,booktabs,fancyhdr,microtype}
+\usepackage{newtxtext,newtxmath}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{182E43}
+\definecolor{sea}{HTML}{00766E}
+\definecolor{sun}{HTML}{B44522}
+\definecolor{muted}{HTML}{486278}
+\definecolor{rulegrey}{HTML}{B3C4CD}
+\hypersetup{unicode=true,colorlinks=true,urlcolor=sea,linkcolor=sea,pdfauthor={OpenAI Codex}}
+\newCJKfontfamily\ui[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\color{muted}\small\ui\notetitle}
+\fancyfoot[R]{\color{ink}\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegrey}\leaders\hrule height .45pt\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0em}
+\setlength{\parskip}{5.8pt plus .5pt minus .4pt}
+\linespread{1.17}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\titleline}[1]{\par{\fontsize{22}{29}\selectfont\ui\bfseries\color{ink}#1\par}\vskip 4pt}
+\newcommand{\sub}[1]{\par\vskip 4pt{\fontsize{13.4}{18}\selectfont\ui\bfseries\color{sea}#1\par}\nopagebreak}
+\newcommand{\key}[1]{{\ui\bfseries\color{sea}#1}}
+\newcommand{\captiontext}[1]{{\small\color{muted}#1\par}}
+\newcommand{\labelnum}[1]{{\color{sun}\bfseries\sffamily #1}}
+\newcommand{\done}{\hfill{\color{sea}$\blacksquare$}}
+\newcommand{\parity}{\operatorname{par}}
+\newcommand{\mex}{\operatorname{mex}}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\pre}{\vspace*{0pt}}
+\newcommand{\thinrule}{\par\noindent{\color{rulegrey}\rule{\linewidth}{0.45pt}}\par}
+\raggedbottom
+\AtBeginDocument{\color{ink}}

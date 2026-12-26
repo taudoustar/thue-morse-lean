@@ -1,0 +1,15 @@
+PASS min-2026.csv steps <= 544210425 length >= 1055 hits 2063
+PASS independent exhaustion. At least 2026: 1559 strictly longer: 1558 only equality: 544210425
+PASS sweep-1.csv steps <= 520319 length >= 32 hits 4115
+PASS sweep-16.csv steps <= 1433425 length >= 47 hits 2124
+PASS sweep-32.csv steps <= 3129153 length >= 63 hits 2032
+PASS sweep-64.csv steps <= 33489407 length >= 95 hits 4980
+PASS sweep-128.csv steps <= 75366975 length >= 159 hits 3503
+PASS sweep-256.csv steps <= 670563073 length >= 287 hits 6156
+PASS sweep-512.csv steps <= 4294967295 length >= 543 hits 9379
+PASS all 28 overlapping ranges
+PASS direct comparison for every odd d <= 8191
+PASS sweep-extra.csv steps <= 4829743359 length >= 543 hits 826
+Complete interval 4.. 1264 total exact minima 3069
+Largest cubic ratios [(6.304640937, 915, 4829738753), (3.751382694, 369, 188482255), (3.307034648, 1075, 4108318809), (3.071613931, 1095, 4032821373), (2.98338641, 1103, 4003465077), (2.942265156, 783, 1412430525), (2.911168678, 785, 1408238911), (2.879185962, 557, 497548363)]
+PASS minima.csv
